@@ -60,6 +60,14 @@ show tables;
 describe gujia;
 ```
 
+then change the ip of db in the main_easyquotation.py file
+
+then run the test_creat_table.py test
+
+```bash
+pytest test_create_table.py
+```
+
 ## the sql table structure
 
 ```bash
