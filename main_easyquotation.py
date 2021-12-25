@@ -141,9 +141,6 @@ def create_table():
     db.close()
 
 
-create_table()
-
-
 def insert_data_to_table():
     db = do_connect()
     cursor = db.cursor()
