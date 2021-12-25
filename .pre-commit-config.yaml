@@ -13,7 +13,12 @@ repos:
   rev: 0.1.2
   hooks:
     - id: afcmf_commit_validation
-
+- repo: https://gitee.com/qiangge_666/markdownlint-cli
+  rev: v0.30.0
+  hooks:
+      - id: markdownlint
+        args:
+        - --config=.mdl_config.yaml
 
 - repo: https://gitee.com/mirrors_psf/black
   rev: 21.9b0
