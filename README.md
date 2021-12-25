@@ -1,3 +1,10 @@
+# stocks strategy
+## 神奇九转
+
+[神奇九转](./shenqijiuzhuan.md)
+
+## RSI专家系统
+[RSI专家系统](./RSI_expert_system.md)
 # how to dev
 ```
 code=https://gitee.com/qiangge_666/stocks_quotation_quant_backtest
