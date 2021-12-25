@@ -1,23 +1,22 @@
+# 股票行情-量化-数据回测
 
-# 股票行情-量化-数据回测 #
-
-## architecture架构设计 ##
+## architecture 架构设计
 
 1. 获取行情，get quotation 存入数据库
 2. 读取行情，做回测
 3. 持续集成，持续发送回测报告
 
-## stocks strategy ##
+## stocks strategy
 
-### 神奇九转 ###
+### 神奇九转
 
 [神奇九转](./shenqijiuzhuan.md)
 
-### RSI专家系统 ###
+### RSI 专家系统
 
-[RSI专家系统](./RSI_expert_system.md)
+[RSI 专家系统](./RSI_expert_system.md)
 
-## how to dev ##
+## how to dev
 
 ```bash
 code=https://gitee.com/qiangge_666/stocks_quotation_quant_backtest
@@ -27,8 +26,9 @@ cd stocks_quotation_quant_backtest
 pre-commit install
 pre-commit install pre-push
 # conda install pymysql
-# pacman -Sy mypy
-# apt install mypy
+# pacman/apt -Sy mypy
+# pacman/apt -Sy shellcheck
+# pacman/apt -Sy shfmt
 pip3 install pymysql
 pip3 install easyquotation
 pip3 install types-PyMySQL
@@ -41,7 +41,7 @@ git push
 
 ```
 
-## how to use mysql ##
+## how to use mysql
 
 ```bash
 docker run -itd --name mysql-test -p 3306:3306 -e MYSQL_ROOT_PASSWORD=123456 mysql
@@ -60,7 +60,7 @@ show tables;
 describe gujia;
 ```
 
-## the sql table structure ##
+## the sql table structure
 
 ```bash
 mysql> describe gujia;
@@ -105,7 +105,7 @@ mysql> describe gujia;
 34 rows in set (0.00 sec)
 ```
 
-## git use ##
+## git use
 
 Git 全局设置:
 
@@ -135,4 +135,4 @@ git remote add origin git@gitee.com:qiangge_666/stocks_quotation_quant_backtest.
 git push -u origin master
 ```
 
-## todo ##
+## todo
