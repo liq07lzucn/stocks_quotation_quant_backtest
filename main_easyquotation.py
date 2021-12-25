@@ -2,27 +2,23 @@
 import easyquotation
 import pymysql
 
-quotation = easyquotation.use("sina")
 
-result = quotation.market_snapshot(
-    prefix=True,
-)  # prefix 参数指定返回的行情字典中的股票代码 key 是否带 sz/sh 前缀
-# easyquotation.update_stock_codes()
-# result=quotation.real('162411') # 支持直接指定前缀，如 'sh000001'
-# result_pretty=json.dumps(result,indent=4)
-print(result["sz000027"])
-keys = result.keys()
-print(len(keys))
-# s = u"中文"
-# print(s)
-# quotation = easyquotation.use('jsl') # ['jsl']
-# result=quotation.funda(fields=['+3.0%', '6.0%']) # 参数可选择利率、折价率、交易量、有无下折、是否永续来过滤
-# quotation.fundb() # 参数如上
-# quotation.etfindex(index_id="", min_volume=0, max_discount=None, min_discount=None)
+def get_all_stocks():
+    quotation = easyquotation.use("sina")
+
+    result = quotation.market_snapshot(
+        prefix=True,
+    )  # prefix 参数指定返回的行情字典中的股票代码 key 是否带 sz/sh 前缀
+    # easyquotation.update_stock_codes()
+    # result=quotation.real('162411') # 支持直接指定前缀，如 'sh000001'
+
+    print(result["sz000027"])
+    keys = result.keys()
+    print(len(keys))
+    return result
+
 
 # 打开数据库连接
-
-
 def do_connect():
     db = pymysql.Connect(
         host="192.168.0.41",
@@ -153,3 +149,7 @@ def insert_data_to_table():
         % ("Mac", "Mohan", 20, "M", 2000)
     )
     print(sql)
+
+
+if __name__ == "__main__":
+    print("hello")
