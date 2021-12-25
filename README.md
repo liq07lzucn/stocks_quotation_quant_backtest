@@ -30,7 +30,6 @@ pre-commit install pre-push
 # pacman/apt -Sy shellcheck
 # pacman/apt -Sy shfmt
 pip3 install pymysql
-pip3 install easyquotation
 pip3 install types-PyMySQL
 
 

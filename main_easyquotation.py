@@ -1,3 +1,4 @@
+# pip3 install easyquotation
 # import json
 import easyquotation
 import pymysql
