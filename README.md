@@ -1,0 +1,72 @@
+# how to dev
+```
+code=https://gitee.com/qiangge_666/stocks_quotation_quant_backtest
+git clone $code
+# conda activate py38
+cd stocks_quotation_quant_backtest
+pre-commit install
+pre-commit install pre-push
+# conda install pymysql
+# pacman -Sy mypy
+# apt install mypy
+pip3 install pymysql
+pip3 install easyquotation
+pip3 install types-PyMySQL
+
+
+git checkout <your branch from master>
+git commit
+git push
+# make a pull request
+
+```
+# how to use mysql
+docker run -itd --name mysql-test -p 3306:3306 -e MYSQL_ROOT_PASSWORD=123456 mysql
+docker exec  -ti mysql-test /bin/bash
+mysql -u root -p
+
+# the sql table structure
+```
+mysql> describe gujia;
++-------------+----------+------+-----+---------+----------------+
+| Field       | Type     | Null | Key | Default | Extra          |
++-------------+----------+------+-----+---------+----------------+
+| id          | int      | NO   | PRI | NULL    | auto_increment |
+| gupiaoid    | char(20) | NO   |     | NULL    |                |
+| name        | char(20) | YES  |     | NULL    |                |
+| open        | float    | YES  |     | NULL    |                |
+| close       | float    | YES  |     | NULL    |                |
+| now         | float    | YES  |     | NULL    |                |
+| high        | float    | YES  |     | NULL    |                |
+| low         | float    | YES  |     | NULL    |                |
+| buy         | float    | YES  |     | NULL    |                |
+| sell        | float    | YES  |     | NULL    |                |
+| turnover    | float    | YES  |     | NULL    |                |
+| volume      | float    | YES  |     | NULL    |                |
+| bid1_volume | float    | YES  |     | NULL    |                |
+| bid1        | float    | YES  |     | NULL    |                |
+| bid2_volume | float    | YES  |     | NULL    |                |
+| bid2        | float    | YES  |     | NULL    |                |
+| bid3_volume | float    | YES  |     | NULL    |                |
+| bid3        | float    | YES  |     | NULL    |                |
+| bid4_volume | float    | YES  |     | NULL    |                |
+| bid4        | float    | YES  |     | NULL    |                |
+| bid5_volume | float    | YES  |     | NULL    |                |
+| bid5        | float    | YES  |     | NULL    |                |
+| ask1_volume | float    | YES  |     | NULL    |                |
+| ask1        | float    | YES  |     | NULL    |                |
+| ask2_volume | float    | YES  |     | NULL    |                |
+| ask2        | float    | YES  |     | NULL    |                |
+| ask3_volume | float    | YES  |     | NULL    |                |
+| ask3        | float    | YES  |     | NULL    |                |
+| ask4_volume | float    | YES  |     | NULL    |                |
+| ask4        | float    | YES  |     | NULL    |                |
+| ask5_volume | float    | YES  |     | NULL    |                |
+| ask5        | float    | YES  |     | NULL    |                |
+| date        | char(20) | YES  |     | NULL    |                |
+| time        | char(20) | YES  |     | NULL    |                |
++-------------+----------+------+-----+---------+----------------+
+34 rows in set (0.00 sec)
+```
+
+# todo
