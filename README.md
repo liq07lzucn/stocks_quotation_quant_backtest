@@ -21,10 +21,11 @@ git push
 
 ```
 # how to use mysql
+```
 docker run -itd --name mysql-test -p 3306:3306 -e MYSQL_ROOT_PASSWORD=123456 mysql
 docker exec  -ti mysql-test /bin/bash
 mysql -u root -p
-
+```
 # the sql table structure
 ```
 mysql> describe gujia;
