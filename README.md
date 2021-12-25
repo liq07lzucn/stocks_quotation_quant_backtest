@@ -25,7 +25,22 @@ git push
 docker run -itd --name mysql-test -p 3306:3306 -e MYSQL_ROOT_PASSWORD=123456 mysql
 docker exec  -ti mysql-test /bin/bash
 mysql -u root -p
+
+
+
 ```
+sql cmd
+```
+show databases;
+create database gupiao;
+show databases;
+use gupiao;
+show tables;
+describe gujia;
+
+
+```
+
 # the sql table structure
 ```
 mysql> describe gujia;
