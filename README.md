@@ -69,4 +69,27 @@ mysql> describe gujia;
 34 rows in set (0.00 sec)
 ```
 
+# git use
+Git 全局设置:
+```
+git config --global user.name "liq07lzucn"
+git config --global user.email "916482193@qq.com"
+```
+创建 git 仓库:
+```
+mkdir stocks_quotation_quant_backtest
+cd stocks_quotation_quant_backtest
+git init
+touch README.md
+git add README.md
+git commit -m "first commit"
+git remote add origin git@gitee.com:qiangge_666/stocks_quotation_quant_backtest.git
+git push -u origin master
+```
+已有仓库?
+```
+cd existing_git_repo
+git remote add origin git@gitee.com:qiangge_666/stocks_quotation_quant_backtest.git
+git push -u origin master
+```
 # todo
