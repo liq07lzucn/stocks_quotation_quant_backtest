@@ -16,6 +16,12 @@
 
 [RSI 专家系统](./RSI_expert_system.md)
 
+## about quotation
+
+1. [pytdx](https://gitee.com/better319/pytdx)
+2. mirror 的[easyquotaton](https://gitee.com/qiangge_666/mirror_easyquotation)
+3. [stock_pick](https://gitee.com/qiangge_666/stock_pick)
+
 ## how to dev
 
 ```bash
