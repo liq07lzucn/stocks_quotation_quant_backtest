@@ -1,12 +1,25 @@
-# stocks strategy
-## 神奇九转
+
+# 股票行情-量化-数据回测 #
+
+## architecture架构设计 ##
+
+1. 获取行情，get quotation 存入数据库
+2. 读取行情，做回测
+3. 持续集成，持续发送回测报告
+
+## stocks strategy ##
+
+### 神奇九转 ###
 
 [神奇九转](./shenqijiuzhuan.md)
 
-## RSI专家系统
+### RSI专家系统 ###
+
 [RSI专家系统](./RSI_expert_system.md)
-# how to dev
-```
+
+## how to dev ##
+
+```bash
 code=https://gitee.com/qiangge_666/stocks_quotation_quant_backtest
 git clone $code
 # conda activate py38
@@ -27,29 +40,29 @@ git push
 # make a pull request
 
 ```
-# how to use mysql
-```
+
+## how to use mysql ##
+
+```bash
 docker run -itd --name mysql-test -p 3306:3306 -e MYSQL_ROOT_PASSWORD=123456 mysql
 docker exec  -ti mysql-test /bin/bash
 mysql -u root -p
-
-
-
 ```
+
 sql cmd
-```
+
+```bash
 show databases;
 create database gupiao;
 show databases;
 use gupiao;
 show tables;
 describe gujia;
-
-
 ```
 
-# the sql table structure
-```
+## the sql table structure ##
+
+```bash
 mysql> describe gujia;
 +-------------+----------+------+-----+---------+----------------+
 | Field       | Type     | Null | Key | Default | Extra          |
@@ -92,14 +105,18 @@ mysql> describe gujia;
 34 rows in set (0.00 sec)
 ```
 
-# git use
+## git use ##
+
 Git 全局设置:
-```
+
+```bash
 git config --global user.name "liq07lzucn"
 git config --global user.email "916482193@qq.com"
 ```
+
 创建 git 仓库:
-```
+
+```bash
 mkdir stocks_quotation_quant_backtest
 cd stocks_quotation_quant_backtest
 git init
@@ -109,10 +126,13 @@ git commit -m "first commit"
 git remote add origin git@gitee.com:qiangge_666/stocks_quotation_quant_backtest.git
 git push -u origin master
 ```
+
 已有仓库?
-```
+
+```bash
 cd existing_git_repo
 git remote add origin git@gitee.com:qiangge_666/stocks_quotation_quant_backtest.git
 git push -u origin master
 ```
-# todo
+
+## todo ##
