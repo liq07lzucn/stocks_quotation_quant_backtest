@@ -1,7 +1,7 @@
 # pip3 install easyquotation
 # import json
 import easyquotation
-import pymysql
+import pymysql  # type: ignore
 
 
 def get_all_stocks():
@@ -138,18 +138,54 @@ def create_table():
     db.close()
 
 
-def insert_data_to_table():
-    db = do_connect()
-    cursor = db.cursor()
-    print(cursor)
-    # SQL 插入语句
-    sql = (
-        "INSERT INTO gujia(id, \
-        LAST_NAME, AGE, SEX, INCOME) \
-        VALUES ('%s', '%s',  %s,  '%s',  %s)"
-        % ("Mac", "Mohan", 20, "M", 2000)
-    )
-    print(sql)
+# def insert_data_to_table():
+#     db = do_connect()
+#     cursor = db.cursor()
+#     print(cursor)
+#     # SQL 插入语句
+#     sql = ("INSERT INTO gujia(id,\
+#                     gupiaoid,
+#                     name,
+#                     open,
+#                     close,
+#                     now,
+#                     high,
+#                     low,
+#                     buy,
+#                     sell,
+#                     turnover,
+#                     volume,
+#                     bid1_volume,
+#                     bid1 ,
+#                     bid2_volume ,
+#                     bid2,
+#                     bid3_volume,
+#                     bid3 ,
+#                     bid4_volume ,
+#                     bid4 ,
+#                     bid5_volume,
+#                     bid5 ,
+#                     ask1_volume,
+#                     ask1 ,
+#                     ask2_volume ,
+#                     ask2 ,
+#                     ask3_volume,
+#                     ask3 ,
+#                     ask4_volume,
+#                     ask4 ,
+#                     ask5_volume ,
+#                     ask5 ,
+#                     date ,
+#                     time
+#                     ) \
+#         VALUES ('%s',
+#             '%d',
+#             '%s,
+#             '%s',
+#              %s)"
+#         % ("Mac", "Mohan", 20, "M", 2000)
+#     )
+#     print(sql)
 
 
 if __name__ == "__main__":
