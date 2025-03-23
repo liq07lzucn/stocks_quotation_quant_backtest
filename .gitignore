@@ -6,3 +6,5 @@ stk_data
 *.csv
 *.html
 .venv
+.tox
+.nox

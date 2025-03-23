@@ -149,3 +149,9 @@ git push -u origin master
 ```
 
 ## todo
+
+## 运行代码
+
+```bash
+pipx run tox
+```

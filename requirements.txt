@@ -1,0 +1,6 @@
+easyquotation
+pymysql
+baostock
+pyecharts
+tushare
+akshare

@@ -57,21 +57,30 @@ repos:
     hooks:
       - id: shell-lint
 
-  # - repo: https://gitee.com/mirrors_psf/black
-  #   rev: 21.9b0
-  #   hooks:
-  #     - id: black
+  - repo: https://gitee.com/Auditore8/add-trailing-comma
+    rev: v2.2.1
+    hooks:
+      - id: add-trailing-comma
+        args: [--py36-plus]
+  # -   repo: https://github.com/asottile/setup-cfg-fmt
+  #     rev: v1.20.0
+  #     hooks:
+  #     -   id: setup-cfg-fmt
+  - repo: https://gitee.com/mirrors_psf/black
+    rev: 25.1.0
+    hooks:
+      - id: black
 
   - repo: https://gitee.com/Auditore8/flake8
-    rev: 4.0.1
+    rev: 7.0.0
     hooks:
       - id: flake8
-        additional_dependencies: [flake8-typing-imports==1.10.0]
-        # args: [--config, .flake8]
-  - repo: https://gitee.com/sanbaiyun/mirrors-autopep8
-    rev: v1.5.7
-    hooks:
-      - id: autopep8
+        # additional_dependencies: [flake8-typing-imports==1.10.0]
+        args: [--config, .flake8]
+  # - repo: https://gitee.com/sanbaiyun/mirrors-autopep8
+  #   rev: v1.5.7
+  #   hooks:
+  #     - id: autopep8
   # -   repo: https://github.com/pre-commit/pre-commit
   #     rev: v2.15.0
   #     hooks:
@@ -86,15 +95,6 @@ repos:
     hooks:
       - id: reorder-python-imports
         args: [--py3-plus]
-  - repo: https://gitee.com/Auditore8/add-trailing-comma
-    rev: v2.2.1
-    hooks:
-      - id: add-trailing-comma
-        args: [--py36-plus]
-  # -   repo: https://github.com/asottile/setup-cfg-fmt
-  #     rev: v1.20.0
-  #     hooks:
-  #     -   id: setup-cfg-fmt
   - repo: https://gitee.com/qiangge_666/mirrors-mypy
     rev: v0.910-1
     hooks:

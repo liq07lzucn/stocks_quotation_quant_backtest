@@ -1,10 +1,11 @@
 # pip3 install easyquotation
-# import json
+import json
+
 import easyquotation
 import pymysql  # type: ignore
 
 
-def get_all_stocks():
+def get_all_stocks_today():
     quotation = easyquotation.use("sina")
 
     result = quotation.market_snapshot(
@@ -15,7 +16,9 @@ def get_all_stocks():
 
     print(result["sz000027"])
     keys = result.keys()
-    print(len(keys))
+    # for one_stock,v in result.items():
+    # print(one_stock,v)
+    print(result, len(keys))
     return result
 
 
@@ -138,55 +141,18 @@ def create_table():
     db.close()
 
 
-# def insert_data_to_table():
-#     db = do_connect()
-#     cursor = db.cursor()
-#     print(cursor)
-#     # SQL 插入语句
-#     sql = ("INSERT INTO gujia(id,\
-#                     gupiaoid,
-#                     name,
-#                     open,
-#                     close,
-#                     now,
-#                     high,
-#                     low,
-#                     buy,
-#                     sell,
-#                     turnover,
-#                     volume,
-#                     bid1_volume,
-#                     bid1 ,
-#                     bid2_volume ,
-#                     bid2,
-#                     bid3_volume,
-#                     bid3 ,
-#                     bid4_volume ,
-#                     bid4 ,
-#                     bid5_volume,
-#                     bid5 ,
-#                     ask1_volume,
-#                     ask1 ,
-#                     ask2_volume ,
-#                     ask2 ,
-#                     ask3_volume,
-#                     ask3 ,
-#                     ask4_volume,
-#                     ask4 ,
-#                     ask5_volume ,
-#                     ask5 ,
-#                     date ,
-#                     time
-#                     ) \
-#         VALUES ('%s',
-#             '%d',
-#             '%s,
-#             '%s',
-#              %s)"
-#         % ("Mac", "Mohan", 20, "M", 2000)
-#     )
-#     print(sql)
+def data_to_json_file(data_dict, file_name):
+    json_data = json.dumps(data_dict, ensure_ascii=False, indent=4)
+    print(json_data)
+
+    # 如果需要将 JSON 数据保存到文件
+    with open(file_name, "w", encoding="utf-8") as f:
+        f.write(json_data)
 
 
 if __name__ == "__main__":
     print("hello")
+    stocks_data = get_all_stocks_today()
+    data_to_json_file(stocks_data, "./stk_data/all_data_today.json")
+
+    # print_db_version()

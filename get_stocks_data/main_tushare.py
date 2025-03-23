@@ -1,6 +1,10 @@
+import json
+from copy import deepcopy
+
 import tushare as ts
 from pyecharts import options as opts
 from pyecharts.charts import Kline
+
 # from pyecharts.charts import Bar
 # from pyecharts.charts import EffectScatter
 # from pyecharts.charts import Grid
@@ -9,6 +13,38 @@ from pyecharts.charts import Kline
 # from pyecharts.commons.utils import JsCode
 # from pyecharts.globals import SymbolType
 # from pyecharts.globals import ThemeType
+
+
+def df_to_json_file(df_data_raw, file_name):
+    df_data = deepcopy(df_data_raw)
+    data_dict = df_data.to_dict("records")
+    json_data = json.dumps(data_dict, ensure_ascii=False, indent=4)
+    print(json_data)
+
+    # 如果需要将 JSON 数据保存到文件
+    with open(file_name, "w", encoding="utf-8") as f:
+        f.write(json_data)
+
+
+def get_data_all_stocks():
+    # 设置 tushare token
+    ts.set_token(
+        "2c7f15342370d5c95ab36dddc6be2669f6b873fd55f869f32e069abc",
+    )  # 替换为你的 token
+    pro = ts.pro_api()
+
+    # 定义要获取的日期
+    trade_date = "20250320"  # 要获取的某一天，格式为 YYYYMMDD
+
+    # 获取某一天所有股票的行情数据
+    df = pro.daily(trade_date=trade_date)
+    df_to_json_file(df, "./stk_data/all_data_one_day.json")
+    # df.set_index('ts_code', inplace=True)
+    # stock_dict = df.to_dict('index')
+    # print(stock_dict)
+    # print(df)
+
+    # 将数据存入数据库
 
 
 def get_hist_data():
@@ -94,5 +130,6 @@ def plot_kline(data):
 
 
 if __name__ == "__main__":
-    data = get_hist_data()
-    plot_kline(data)
+    # data = get_hist_data()
+    # plot_kline(data)
+    get_data_all_stocks()
