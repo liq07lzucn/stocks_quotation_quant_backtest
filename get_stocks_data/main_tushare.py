@@ -1,4 +1,5 @@
 import json
+import os
 from copy import deepcopy
 
 import tushare as ts
@@ -28,9 +29,8 @@ def df_to_json_file(df_data_raw, file_name):
 
 def get_data_all_stocks():
     # 设置 tushare token
-    ts.set_token(
-        "2c7f15342370d5c95ab36dddc6be2669f6b873fd55f869f32e069abc",
-    )  # 替换为你的 token
+    tushare_token = os.getenv("TUSHARE_TOKEN")
+    ts.set_token(tushare_token)  # 替换为你的 token
     pro = ts.pro_api()
 
     # 定义要获取的日期

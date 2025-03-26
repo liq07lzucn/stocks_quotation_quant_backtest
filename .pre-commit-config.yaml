@@ -57,11 +57,11 @@ repos:
     hooks:
       - id: shell-lint
 
-  - repo: https://gitee.com/Auditore8/add-trailing-comma
-    rev: v2.2.1
-    hooks:
-      - id: add-trailing-comma
-        args: [--py36-plus]
+  # - repo: https://gitee.com/Auditore8/add-trailing-comma
+  #   rev: v2.2.1
+  #   hooks:
+  #     - id: add-trailing-comma
+  #       args: [--py36-plus]
   # -   repo: https://github.com/asottile/setup-cfg-fmt
   #     rev: v1.20.0
   #     hooks:

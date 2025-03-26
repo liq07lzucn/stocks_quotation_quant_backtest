@@ -14,11 +14,7 @@ def get_all_stocks_today():
     # easyquotation.update_stock_codes()
     # result=quotation.real('162411') # 支持直接指定前缀，如 'sh000001'
 
-    print(result["sz000027"])
-    keys = result.keys()
-    # for one_stock,v in result.items():
-    # print(one_stock,v)
-    print(result, len(keys))
+    # print(result["sz000027"])
     return result
 
 
@@ -143,16 +139,52 @@ def create_table():
 
 def data_to_json_file(data_dict, file_name):
     json_data = json.dumps(data_dict, ensure_ascii=False, indent=4)
-    print(json_data)
+    # print(json_data)
 
     # 如果需要将 JSON 数据保存到文件
     with open(file_name, "w", encoding="utf-8") as f:
         f.write(json_data)
+    return json_data
+
+
+def filter_data(stocks_data):
+    stocks_data_json = json.loads(stocks_data)
+    # 定义需要保留的字段和重命名的映射
+    field_mapping = {
+        "name": "name",
+        "open": "open_price",
+        "close": "close_price",
+        "now": "current_price",
+        "high": "high_price",
+        "low": "low_price",
+        "volume": "volume",
+        "date": "date",
+    }
+
+    # 转换为适合 MongoDB 的列表
+    result = []
+    for code_raw, stock_data in stocks_data_json.items():
+        code_location = code_raw[0:2]  # 第2个字符
+        code = code_raw[2:]  # 从第3个字符开始到最后
+        transformed_data = {"code": code, "code_location": code_location}
+        for original_key, new_key in field_mapping.items():
+            if original_key in stock_data:
+                transformed_data[new_key] = stock_data[original_key]
+        result.append(transformed_data)
+
+    # 输出结果
+    print(result[0])
+    return result
 
 
 if __name__ == "__main__":
     print("hello")
     stocks_data = get_all_stocks_today()
-    data_to_json_file(stocks_data, "./stk_data/all_data_today.json")
+    json_data = data_to_json_file(stocks_data, "./stk_data/all_data_today.json")
+    filtered_data = filter_data(json_data)
+    json_data_list = data_to_json_file(
+        filtered_data,
+        "./stk_data/all_data_today_new.json",
+    )
 
     # print_db_version()
