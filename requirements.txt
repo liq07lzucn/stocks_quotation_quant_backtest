@@ -4,3 +4,5 @@ baostock
 pyecharts
 tushare
 akshare
+pymongo
+dotenv

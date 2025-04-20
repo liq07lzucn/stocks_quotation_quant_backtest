@@ -48,6 +48,8 @@ git push
 
 ## how to use mysql
 
+### 使用 docker 启动 mysql（已作废，使用 mongodb，用 1panel 傻瓜式部署）
+
 ```bash
 docker run -itd --name mysql-test -p 3306:3306 -e MYSQL_ROOT_PASSWORD=123456 mysql
 docker exec  -ti mysql-test /bin/bash
@@ -148,10 +150,14 @@ git remote add origin git@gitee.com:qiangge_666/stocks_quotation_quant_backtest.
 git push -u origin master
 ```
 
-## todo
-
 ## 运行代码
 
 ```bash
 pipx run tox
 ```
+
+## 日线数据怎么入库
+
+可以使用 1panel 的定时任务功能实现，也可以使用 jenkins 的定时任务能力实现。
+
+目前使用的 1panel 的方式。密码等使用.env 存储，目前主要的执行脚本为 main_quotation.py，用于数据入库到 mongodb

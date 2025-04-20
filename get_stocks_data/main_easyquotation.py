@@ -1,8 +1,18 @@
 # pip3 install easyquotation
 import json
+import os
 
 import easyquotation
 import pymysql  # type: ignore
+from dotenv import load_dotenv
+from pymongo import MongoClient
+
+load_dotenv(verbose=True)
+HOST = os.getenv("HOST")
+USERNAME = os.getenv("USERNAME")
+PASSWORD = os.getenv("PASSWORD")
+DATABASE_NAME = os.getenv("DATABASE_NAME")
+COLLECTION_NAME = os.getenv("COLLECTION_NAME")
 
 
 def get_all_stocks_today():
@@ -177,6 +187,42 @@ def filter_data(stocks_data):
     return result
 
 
+def data_to_mongodb(json_data_list):
+    # 连接 MongoDB
+    client = MongoClient(host=HOST, username=USERNAME, password=PASSWORD)
+    db = client[DATABASE_NAME]
+    collection = db[COLLECTION_NAME]
+
+    # 准备要插入的文档列表
+    documents = json_data_list
+
+    # 查询所有已存在的文档，并获取它们的 'code', 'code_location', 和 'date' 字段
+    existing_ids = set()
+    for doc in collection.find({}, {"code": 1, "code_location": 1, "date": 1}):
+        existing_id = (
+            doc.get("code", "") + doc.get("code_location", "") + doc.get("date", "")
+        )
+        if existing_id:
+            existing_ids.add(existing_id)
+
+    # 在内存中去重
+    documents_to_insert = []
+    for doc in documents:
+        doc_id = doc["code"] + doc["code_location"] + doc["date"]
+        if doc_id not in existing_ids:
+            documents_to_insert.append(doc)
+
+    # 批量插入去重后的文档
+    if documents_to_insert:
+        result = collection.insert_many(documents_to_insert)
+        print(f"Successfully inserted {len(result.inserted_ids)} documents")
+    else:
+        print("No new documents to insert")
+
+    # 关闭数据库连接
+    client.close()
+
+
 if __name__ == "__main__":
     print("hello")
     stocks_data = get_all_stocks_today()
@@ -186,5 +232,6 @@ if __name__ == "__main__":
         filtered_data,
         "./stk_data/all_data_today_new.json",
     )
+    data_to_mongodb(filtered_data)
 
     # print_db_version()

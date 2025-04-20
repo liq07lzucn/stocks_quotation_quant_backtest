@@ -27,14 +27,11 @@ def df_to_json_file(df_data_raw, file_name):
         f.write(json_data)
 
 
-def get_data_all_stocks():
+def get_data_all_stocks(trade_date):
     # 设置 tushare token
     tushare_token = os.getenv("TUSHARE_TOKEN")
     ts.set_token(tushare_token)  # 替换为你的 token
     pro = ts.pro_api()
-
-    # 定义要获取的日期
-    trade_date = "20250320"  # 要获取的某一天，格式为 YYYYMMDD
 
     # 获取某一天所有股票的行情数据
     df = pro.daily(trade_date=trade_date)
@@ -132,4 +129,7 @@ def plot_kline(data):
 if __name__ == "__main__":
     # data = get_hist_data()
     # plot_kline(data)
-    get_data_all_stocks()
+
+    # 定义要获取的日期
+    trade_date = "20250320"  # 要获取的某一天，格式为 YYYYMMDD
+    get_data_all_stocks(trade_date)
