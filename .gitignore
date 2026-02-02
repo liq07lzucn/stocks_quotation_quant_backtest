@@ -9,3 +9,4 @@ stk_data
 .tox
 .nox
 .env
+data/
