@@ -15,6 +15,15 @@ Guidelines for agentic coding agents working in this stock quotation and quantit
 - **Reorder imports**: `reorder-python-imports --py3-plus .`
 - **Run all checks**: `tox` or `pre-commit run --all-files`
 
+### Tox Environments
+
+- `tox -e py38`: Python 3.8 tests
+- `tox -e py311`: Python 3.11 tests
+- `tox -e py312`: Python 3.12 tests
+- `tox -e py313`: Python 3.13 tests
+- `tox -e lint`: Run linting only
+- `tox -e docs`: Build documentation
+
 ### Pre-commit Hooks
 
 - **Install**: `pre-commit install`
@@ -68,8 +77,8 @@ Guidelines for agentic coding agents working in this stock quotation and quantit
 
 ### Documentation
 
-- Docstrings encouraged but not strictly required
-- Comments in Chinese acceptable
+- Docstrings encouraged but not strictly required (min-length: -1)
+- Comments in Chinese acceptable (README uses Chinese)
 - Use TODO/FIXME/XXX tags sparingly
 
 ## Project Structure
@@ -78,17 +87,62 @@ Guidelines for agentic coding agents working in this stock quotation and quantit
 stocks_quotation_quant_backtest/
 ├── src/                      # Source code
 │   ├── data_collection/      # Data fetching scripts
+│   │   ├── collectors/       # Data source collectors
+│   │   └── processors/       # Data processors
 │   ├── strategies/           # Quantitative strategies
-│   │   ├── td_sequential_strategy.py      # TD Sequential
-│   │   ├── rsi_expert_strategy.py         # RSI Expert
-│   │   └── magic_five_lines_strategy.py   # Five Lines
+│   │   ├── __init__.py       # Strategy module exports
+│   │   ├── td_sequential_strategy.py      # 神奇九转策略 (TD Sequential)
+│   │   ├── td_backtester.py               # 九转策略回测
+│   │   ├── td_strategy_examples.py        # 九转策略示例
+│   │   ├── td_visualization.py            # 九转策略可视化
+│   │   ├── rsi_expert_strategy.py         # RSI专家系统
+│   │   ├── rsi_backtester.py              # RSI回测框架
+│   │   ├── rsi_examples.py                # RSI使用示例
+│   │   ├── rsi_visualization.py           # RSI可视化
+│   │   ├── magic_five_lines_strategy.py   # 神奇五线谱
+│   │   ├── magic_five_lines_backtester.py # 五线谱回测
+│   │   ├── magic_five_lines_examples.py   # 五线谱示例
+│   │   └── magic_five_lines_visualization.py # 五线谱可视化
 │   └── visualization/        # Visualization tools
 ├── tests/                    # Test files
 │   └── test_strategies/      # Strategy tests
+│       ├── test_td_sequential.py
+│       ├── test_rsi_expert.py
+│       └── test_magic_five_lines.py
 ├── config/                   # Configuration files
 ├── data/                     # Data storage (ignored)
 └── docs/                     # Documentation
 ```
+
+## Implemented Strategies
+
+### 1. 神奇九转 (TD Sequential)
+
+- **文件**: `td_sequential_strategy.py`
+- **原理**: 汤姆·迪马克 TD 序列，连续 9 天价格比较
+- **信号**: 买入结构（9 天低于 4 天前），卖出结构（9 天高于 4 天前）
+- **用法**: `from strategies import TDSequentialStrategy`
+
+### 2. RSI 专家系统
+
+- **文件**: `rsi_expert_strategy.py`
+- **原理**: 多周期 RSI 分析（6/12/24 日）
+- **信号**:
+  - 超买超卖（RSI > 70 或<30）
+  - 金叉死叉（短周期 RSI 交叉）
+  - 背离检测（价格与 RSI 背离）
+- **用法**: `from strategies import RSIExpertStrategy`
+
+### 3. 神奇五线谱
+
+- **文件**: `magic_five_lines_strategy.py`
+- **原理**: 五条移动平均线（MA5/10/20/30/60）
+- **信号**:
+  - 多头排列（5>10>20>30>60）
+  - 空头排列（5<10<20<30<60）
+  - 金叉死叉（MA5 交叉 MA10/MA20 等）
+  - 价格突破/跌破所有均线
+- **用法**: `from strategies import MagicFiveLinesStrategy`
 
 ## Key Technologies
 
@@ -124,3 +178,11 @@ stocks_quotation_quant_backtest/
 2. Run linting: `nox -s lint`
 3. Format code: `black .`
 4. Review changes: `git diff`
+
+## Development Setup
+
+```bash
+pip install -r requirements.txt
+pre-commit install
+pip install nox tox
+```
