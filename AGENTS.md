@@ -1,266 +1,150 @@
 # AGENTS.md
 
-This file contains guidelines and commands for agentic coding agents working in this stock quotation and quantitative trading backtest repository.
+This file contains guidelines for agentic coding agents working in this stock quotation and quantitative trading backtest repository.
 
 ## Build/Lint/Test Commands
 
-### Primary Development Commands
+### Primary Commands
 
-- **Run tests**: `nox -s tests` or `pytest`
-- **Run linting**: `nox -s lint` or `flake8 --config .flake8`
+- **Run all tests**: `pytest` or `nox -s tests`
+- **Run single test**: `pytest tests/test_file.py::test_function_name -v`
+- **Run linting**: `flake8 --config .flake8` or `nox -s lint`
 - **Run type checking**: `mypy --no-strict-optional --ignore-missing-imports`
-- **Run all quality checks**: `pipx run tox`
 - **Format code**: `black .`
 - **Reorder imports**: `reorder-python-imports --py3-plus .`
-
-### Running Individual Tests
-
-Since there are no dedicated test files in repository, tests are run through pytest:
-
-```bash
-# Run all tests
-pytest
-
-# Run with verbose output
-pytest -v
-
-# Run specific file (if test files exist)
-pytest path/to/test_file.py
-
-# Run with coverage
-pytest --cov=
-
-# Run with specific Python version via tox
-tox -e py311
-tox -e py312
-tox -e py313
-```
-
-### Nox Sessions
-
-- `nox -s tests`: Run the test session
-- `nox -s lint`: Run the linting session with flake8 and import order checks
+- **Run all quality checks**: `tox` or `pipx run tox`
 
 ### Tox Environments
 
-- `tox -e py311`: Run tests with Python 3.11
-- `tox -e py312`: Run tests with Python 3.12
-- `tox -e py313`: Run tests with Python 3.13
-- `tox -e lint`: Run linting environment
+- `tox -e py311`: Python 3.11 tests
+- `tox -e py312`: Python 3.12 tests
+- `tox -e py313`: Python 3.13 tests
+- `tox -e lint`: Run linting only
 - `tox -e docs`: Build documentation
-- `tox`: Run all environments sequentially
+
+### Pre-commit Hooks
+
+- **Install hooks**: `pre-commit install`
+- **Run all hooks**: `pre-commit run --all-files`
 
 ## Code Style Guidelines
 
 ### Import Style
 
-- Use `reorder-python-imports` for import organization
-- Imports should follow PEP8 style: standard library → third-party → local imports
+- Use `reorder-python-imports --py3-plus` for import organization
+- Order: standard library → third-party → local imports
 - Use absolute imports when possible
-- Type hints should be imported from `typing` module
 
 ### Formatting
 
-- **Line length**: Maximum 160 characters (configured in .flake8)
+- **Line length**: Maximum 160 characters (`.flake8`)
 - **Indentation**: 4 spaces
 - **String quotes**: Prefer double quotes for consistency
-- **Trailing whitespace**: Not allowed (enforced by pre-commit hooks)
+- Run `black .` before committing
 
 ### Type Hints
 
 - Use type hints for function parameters and return values
-- Import types from `typing` module
-- Use `# type: ignore` for type checking issues when necessary
-- Install type stub packages: `types-PyMySQL`, etc.
+- Use `# type: ignore` when necessary
+- Run `mypy --no-strict-optional --ignore-missing-imports`
 
 ### Naming Conventions
 
-Based on .pylintrc configuration:
+Based on `.pylintrc`:
 
-- **Variables/Functions**: `snake_case` with lowercase letters and underscores (e.g., `get_all_stocks_today`)
+- **Variables/Functions**: `snake_case` (e.g., `get_all_stocks_today`)
 - **Constants**: `UPPER_SNAKE_CASE` (e.g., `DATABASE_NAME`)
 - **Classes**: `PascalCase` (e.g., `StockDataProcessor`)
-- **Private members**: Prefix with underscore (e.g., `_internal_method`)
-- **Good names**: `i, j, k, ex, Run, _` (allowed short names)
-- **Bad names**: Avoid `foo, bar, baz, toto, tutu, tata`
-
-### Error Handling
-
-- Use specific exception handling instead of catching `Exception`
-- Logging should use the `logging` module
-- Database connections should be properly closed using context managers or try-finally blocks
-- Environment variables should be loaded using `python-dotenv`
+- **Private members**: Prefix with `_` (e.g., `_internal_method`)
+- **Good names**: `i, j, k, ex, Run, _`
+- **Avoid**: `foo, bar, baz, toto, tutu, tata`
 
 ### Code Structure
 
-- **Maximum complexity**: 10 (configured in flake8)
-- **Maximum arguments per function**: 20 (pylint configuration)
-- **Maximum statements per function**: 50
-- **Maximum branches per function**: 12
-- **Maximum locals per function**: 20
+- **Max complexity**: 10 (flake8)
+- **Max arguments**: 20 per function
+- **Max statements**: 50 per function
+- **Max branches**: 12 per function
+- **Max locals**: 20 per function
+
+### Error Handling
+
+- Use specific exceptions (avoid bare `except:` or `Exception`)
+- Use `logging` module for logging
+- Close database connections with context managers
+- Load environment variables via `python-dotenv`
 
 ### Documentation
 
-- Use docstrings for functions and classes (min length: -1, so not strictly required)
-- Comments should be in Chinese where appropriate (README and some files use Chinese)
-- TODO/FIXME/XXX tags are recognized and should be used sparingly
+- Docstrings encouraged but not strictly required (min-length: -1)
+- Comments in Chinese acceptable (README uses Chinese)
+- Use TODO/FIXME/XXX tags sparingly
 
-### Database and Environment
+## Project Structure
 
-- Use environment variables for database credentials
-- MongoDB is the primary database (migrated from MySQL)
-- Use `pymongo` for MongoDB connections
-- Use `pymysql` for MySQL connections (legacy)
+```
+stocks_quotation_quant_backtest/
+├── src/                      # Source code
+│   ├── data_collection/      # Data fetching scripts
+│   │   ├── collectors/       # Data source collectors
+│   │   └── processors/       # Data processors
+│   ├── strategies/           # Quantitative strategies
+│   └── visualization/        # Visualization tools
+├── tests/                    # Test files
+├── config/                   # Configuration files
+├── data/                     # Data storage
+├── docs/                     # Documentation
+└── tools/                    # Utility tools
+```
 
-### Pre-commit Hooks
+## Database
 
-The project uses extensive pre-commit hooks:
+- **Primary**: MongoDB (recommended)
+- **Legacy**: MySQL (deprecated)
+- Use environment variables for credentials (`.env` file)
+- Connection libraries: `pymongo`, `pymysql`
 
-- Black for code formatting (v25.1.0)
-- Flake8 for linting (v7.0.0) with .flake8 config
-- MyPy for type checking (v0.910-1) with --no-strict-optional
-- Prettier for file formatting (v2.5.0)
-- Shell script linting and formatting (shfmt v0.0.2, shell-lint v1.0.5)
-- YAML linting with --strict mode (v1.26.3)
-- Import reordering (--py3-plus)
-- pyupgrade for Python 3.6+ syntax upgrades
-- check-merge-conflict, trailing-whitespace, end-of-file-fixer
-- detect-private-key for security
-- check-added-large-files for performance
-
-### Testing Strategy
-
-- Use pytest for testing
-- No specific test files currently exist in the repository
-- Integration tests may be needed for database operations
-- Mock external APIs (tushare, easyquotation, baostock) in unit tests
-
-### Python Version Support
-
-- Supports Python 3.6, 3.7, 3.8, 3.10, 3.11, 3.12, 3.13
-- Use `--py36-plus` or newer syntax as appropriate
-
-### Frontend Development Guidelines
-
-#### JavaScript/Vue.js Debugging
-
-- **DOM Element Access**: Always check if elements exist before calling DOM methods
-- **getComputedStyle Errors**: This error occurs when passing null/undefined to getComputedStyle
-  - **Common Causes**: Element not found in DOM, timing issues, incorrect CSS selectors
-  - **Debug Steps**:
-    1. Check browser DevTools Network tab for 404 errors (missing assets)
-    2. Verify DOM elements exist before accessing them
-    3. Use defensive programming: `if (element && typeof element === 'object')`
-    4. Ensure proper Vue lifecycle hook usage (mounted, updated)
-- **Error Location**: The error is occurring in minified JavaScript at `ho` function
-  - Check source maps in DevTools for unminified code
-  - Look for DOM manipulation code in Vue components
-
-#### Frontend Build Commands
-
-- **Development server**: `npm run dev` or `yarn dev`
-- **Build for production**: `npm run build` or `yarn build`
-- **Lint JavaScript/TypeScript**: `npm run lint` or `eslint --ext .js,.vue,.ts`
-- **Run frontend tests**: `npm run test` or `yarn test`
-- **Type checking**: `npm run type-check` or `vue-tsc --noEmit`
-
-#### Frontend Code Style
-
-- **Vue.js**: Use Vue 3 Composition API where possible
-- **TypeScript**: Enable strict mode and proper type definitions
-- **CSS/SCSS**: Use scoped styles in Vue components
-- **Naming**: Use PascalCase for component names, kebab-case for files
-- **Error Handling**: Add proper null checks before DOM manipulation
-
-#### Frontend File Structure
-
-- `web_frontend/`: Frontend visualization scripts
-- `kline.html`: Static HTML files for charts
-- Assets are typically served from `dist/` or `assets/` directories
-- Vue components should be organized by feature
-
-#### Browser Debugging Tips
-
-- Use browser DevTools to inspect elements and debug JavaScript
-- Check Network tab for failed asset loads (404 errors)
-- Console errors often indicate missing DOM elements or timing issues
-- Vue DevTools extension recommended for Vue.js debugging
-- Use `console.log` and `debugger` statements for debugging minified code
-- Check source maps to map minified code back to original source files
-
-### Python Version Support
-
-- Supports Python 3.6, 3.7, 3.8, 3.10, 3.11, 3.12, 3.13
-- Use `--py36-plus` or newer syntax as appropriate
-
-### Dependencies
-
-Key external libraries from requirements.txt:
+## Key Dependencies
 
 - `easyquotation`: Real-time stock quotes
-- `tushare`: Financial data
-- `baostock`: Stock data
+- `tushare`: Financial data API
+- `baostock`: Historical stock data
+- `akshare`: Alternative financial data
 - `pyecharts`: Data visualization
 - `pymongo`: MongoDB client
-- `pymysql`: MySQL client
 - `pandas`: Data manipulation
-- `python-dotenv`: Environment variable management
-- `akshare`: Alternative financial data source
-- `dotenv`: Environment variable loading
+- `python-dotenv`: Environment management
 
-### File Organization
-
-- `get_stocks_data/`: Data fetching scripts
-- `web_frontend/`: Frontend visualization scripts
-- `db/`: Database-related files
-- `docker/`: Docker configuration
-- Configuration files in root directory (.flake8, .pylintrc, etc.)
-
-### Security
+## Security
 
 - No hardcoded credentials in code
 - Use environment variables for sensitive data
-- Private keys are detected by pre-commit hooks
-- Database connections should use SSL when possible
+- Private keys detected by pre-commit hooks
+- Database connections use SSL when possible
 
-### Performance Considerations
+## Python Version Support
 
-- Use async operations where applicable (see main_download_async.py)
+- Python 3.6, 3.7, 3.8, 3.10, 3.11, 3.12, 3.13
+- Use `--py36-plus` or newer syntax
+
+## Testing
+
+- Use `pytest` for testing
+- Mock external APIs (tushare, easyquotation, baostock) in unit tests
+- Integration tests needed for database operations
+- Run with coverage: `pytest --cov=src`
+
+## Performance
+
+- Use async operations where applicable
 - Consider caching for expensive API calls
-- Database connections should be pooled or reused
-- Large file operations should be handled efficiently
+- Pool/reuse database connections
+- Handle large file operations efficiently
 
-### Development Environment Setup
+## Development Setup
 
-- Install dependencies: `pip install -r requirements.txt`
-- Install pre-commit hooks: `pre-commit install`
-- Install nox: `pip install nox` for session management
-- Install tox: `pip install tox` for multi-environment testing
-
-### Debugging and Troubleshooting
-
-- For JavaScript errors in frontend, use browser DevTools Console
-- Run linting with `nox -s lint` to catch code style issues
-- Use `tox -e lint` to run flake8 with project configuration
-- Check MongoDB connections if database operations fail
-- Verify API keys and environment variables for external services
-
-### Development Environment Setup
-
-- Install dependencies: `pip install -r requirements.txt`
-- Install pre-commit hooks: `pre-commit install`
-- Install nox: `pip install nox` for session management
-- Install tox: `pip install tox` for multi-environment testing
-
-### Debugging and Troubleshooting
-
-- For JavaScript errors in frontend, use browser DevTools Console
-- Run linting with `nox -s lint` to catch code style issues
-- Use `tox -e lint` to run flake8 with project configuration
-- Check MongoDB connections if database operations fail
-- Verify API keys and environment variables for external services
-
-### Python Version Support
-
-- Supports Python 3.6, 3.7, 3.8, 3.10, 3.11, 3.12, 3.13
-- Use `--py36-plus` or newer syntax as appropriate
+```bash
+pip install -r requirements.txt
+pre-commit install
+pip install nox tox
+```

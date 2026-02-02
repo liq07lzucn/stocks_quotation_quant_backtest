@@ -88,7 +88,7 @@ pre-commit install
 
 ```bash
 # 使用Docker启动MongoDB
-cd db/mongo
+cd config/database
 docker-compose up -d
 
 # 或使用1Panel等工具部署
@@ -99,7 +99,7 @@ docker-compose up -d
 
 ```bash
 # 创建.env文件
-cp .env.example .env
+cp config/environment/.env.template .env
 # 编辑.env文件，填入数据库连接信息
 ```
 
@@ -107,22 +107,22 @@ cp .env.example .env
 
 ```bash
 # 1. 采集实时行情数据 (EasyQuotation)
-python get_stocks_data/main_easyquotation.py
+python src/data_collection/collectors/easyquotation.py
 
 # 2. 获取历史数据 (Tushare)
 # 需要先设置TUSHARE_TOKEN环境变量
 export TUSHARE_TOKEN="your_token_here"
-python get_stocks_data/main_tushare.py
+python src/data_collection/collectors/tushare.py
 
 # 3. 批量下载历史K线数据 (Baostock)
-python get_stocks_data/main_baostock.py
+python src/data_collection/collectors/baostock.py
 ```
 
 ### 数据可视化
 
 ```bash
 # 生成K线图表
-python web_frontend/plot_kline.py
+python src/visualization/plot_kline.py
 # 在浏览器中打开生成的 k.html 文件
 ```
 
@@ -130,19 +130,36 @@ python web_frontend/plot_kline.py
 
 ```
 stocks_quotation_quant_backtest/
-├── get_stocks_data/          # 数据采集脚本
-│   ├── main_tushare.py       # Tushare数据源
-│   ├── main_easyquotation.py  # EasyQuotation实时行情
-│   └── main_baostock.py      # Baostock历史数据
-├── web_frontend/              # 前端可视化
-│   └── plot_kline.py        # K线图生成
-├── db/                      # 数据库配置
-│   └── mongo/                # MongoDB配置文件
-├── docker/                   # Docker配置
-├── stk_data/                 # 数据存储目录
-├── AGENTS.md                 # 开发指南
-├── requirements.txt           # Python依赖
-├── noxfile.py              # 任务自动化
+├── src/                      # 源代码目录
+│   ├── data_collection/      # 数据采集模块
+│   │   ├── collectors/       # 各数据源采集器
+│   │   │   ├── tushare.py    # Tushare数据源
+│   │   │   ├── easyquotation.py  # EasyQuotation实时行情
+│   │   │   └── baostock.py   # Baostock历史数据
+│   │   └── processors/       # 数据处理器
+│   ├── strategies/           # 量化策略模块
+│   └── visualization/        # 可视化模块
+│       └── plot_kline.py     # K线图生成
+├── config/                   # 配置文件
+│   ├── database/            # 数据库配置
+│   ├── docker/              # Docker配置
+│   └── environment/         # 环境配置
+├── data/                     # 数据文件目录
+│   ├── raw/                 # 原始数据
+│   ├── processed/           # 处理后数据
+│   └── exports/             # 导出文件
+├── docs/                     # 文档目录
+│   ├── strategies/          # 策略文档
+│   ├── development/         # 开发文档
+│   │   └── AGENTS.md        # 开发指南
+│   └── api/                 # API文档
+├── examples/                 # 示例文件
+├── scripts/                  # 脚本文件
+├── tests/                    # 测试文件
+├── tools/                    # 工具文件
+├── requirements.txt          # Python依赖
+├── noxfile.py               # 任务自动化
+├── tox.ini                  # 多环境测试配置
 └── .pre-commit-config.yaml  # 代码质量检查
 ```
 
@@ -227,7 +244,7 @@ tox -e py311
 ### MongoDB 部署
 
 ```bash
-cd db/mongo
+cd config/database
 docker-compose up -d
 ```
 
