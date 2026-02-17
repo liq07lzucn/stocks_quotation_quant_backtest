@@ -1,12 +1,17 @@
-# *.png
+# Python
 __pycache__
 *.pyc
 *.plk
 stk_data
 *.csv
-*.html
 .venv
 .tox
 .nox
 .env
 data/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/tsconfig.tsbuildinfo
+*.local

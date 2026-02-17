@@ -1,0 +1,275 @@
+.dashboard {
+  padding: var(--space-6);
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-6);
+}
+
+.title {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.timeRange {
+  display: flex;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  padding: 2px;
+}
+
+.timeRange button {
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+}
+
+.timeRange button:hover {
+  color: var(--text-primary);
+}
+
+.timeRangeActive {
+  background: var(--bg-tertiary);
+  color: var(--accent-primary) !important;
+}
+
+.lastUpdate {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.statCard {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  transition: all var(--transition-fast);
+}
+
+.statCard:hover {
+  border-color: var(--border-hover);
+}
+
+.statHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-2);
+}
+
+.statTitle {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.statIcon {
+  color: var(--text-muted);
+}
+
+.statValue {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -1px;
+}
+
+.statUp,
+.statDown {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: 13px;
+  margin-top: var(--space-2);
+}
+
+.statUp {
+  color: var(--status-up);
+}
+
+.statDown {
+  color: var(--status-down);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.cardHeader h2 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.cardTag {
+  font-size: 12px;
+  color: var(--text-muted);
+  background: var(--bg-tertiary);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+}
+
+.cardBadge {
+  font-size: 11px;
+  color: var(--accent-primary);
+  background: var(--accent-glow);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+}
+
+.chart {
+  padding: var(--space-4);
+}
+
+.signalList {
+  padding: var(--space-3);
+}
+
+.signalItem {
+  display: grid;
+  grid-template-columns: 60px 1fr 60px 80px;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  transition: background var(--transition-fast);
+}
+
+.signalItem:hover {
+  background: var(--bg-tertiary);
+}
+
+.signalTime {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.signalInfo {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.signalCode {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--accent-primary);
+}
+
+.signalName {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.signalBuy {
+  font-size: 12px;
+  color: var(--status-up);
+  background: rgba(46, 213, 115, 0.1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  text-align: center;
+}
+
+.signalSell {
+  font-size: 12px;
+  color: var(--status-down);
+  background: rgba(255, 71, 87, 0.1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  text-align: center;
+}
+
+.signalPrice {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  text-align: right;
+}
+
+.tableSection {
+  margin-bottom: var(--space-6);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th {
+  text-align: left;
+  padding: var(--space-3) var(--space-5);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.table td {
+  padding: var(--space-3) var(--space-5);
+  font-size: 13px;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.table tr:hover td {
+  background: var(--bg-tertiary);
+}
+
+.tableUp {
+  color: var(--status-up);
+}
+
+.tableDown {
+  color: var(--status-down);
+}
+
+@media (max-width: 1200px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
