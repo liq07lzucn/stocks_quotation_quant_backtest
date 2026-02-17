@@ -5,11 +5,13 @@ import {
   LineChart,
   FlaskConical,
   Settings,
+  TrendingUp,
 } from "lucide-react";
 import styles from "./Layout.module.css";
 
 const navItems = [
   { to: "/dashboard", icon: LayoutDashboard, label: "数据看板" },
+  { to: "/stock/000001", icon: TrendingUp, label: "股票行情" },
   { to: "/strategies", icon: LineChart, label: "策略管理" },
   { to: "/backtest", icon: FlaskConical, label: "回测" },
   { to: "/settings", icon: Settings, label: "设置" },

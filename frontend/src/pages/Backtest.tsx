@@ -11,7 +11,29 @@ import {
 } from "recharts";
 import styles from "./Backtest.module.css";
 
-const backtestResults = [
+interface BacktestResult {
+  id: number;
+  strategy_id: string;
+  metrics: {
+    total_return: number;
+    annual_return: number;
+    sharpe_ratio: number;
+    max_drawdown: number;
+    win_rate: number;
+    trade_count: number;
+  };
+  equity_curve: { date: string; value: number }[];
+  trades: {
+    date: string;
+    code: string;
+    direction: string;
+    price: number;
+    quantity: number;
+    profit: number;
+  }[];
+}
+
+const defaultResults = [
   { date: "2024-01", value: 100000 },
   { date: "2024-02", value: 105200 },
   { date: "2024-03", value: 103800 },
@@ -22,12 +44,89 @@ const backtestResults = [
   { date: "2024-08", value: 121200 },
 ];
 
+const defaultTrades = [
+  {
+    date: "2024-03-15",
+    code: "000001",
+    direction: "buy",
+    price: 12.45,
+    quantity: 1000,
+    profit: 2.3,
+  },
+  {
+    date: "2024-04-22",
+    code: "600036",
+    direction: "sell",
+    price: 38.92,
+    quantity: 500,
+    profit: -1.2,
+  },
+  {
+    date: "2024-05-10",
+    code: "000858",
+    direction: "buy",
+    price: 142.3,
+    quantity: 200,
+    profit: 4.5,
+  },
+];
+
 export function Backtest() {
   const [selectedStrategy, setSelectedStrategy] = useState("");
   const [dateRange, setDateRange] = useState({
     start: "2024-01-01",
     end: "2024-08-01",
   });
+  const [initialCapital, setInitialCapital] = useState(100000);
+  const [result, setResult] = useState<BacktestResult | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const runBacktest = async () => {
+    if (!selectedStrategy) {
+      alert("请选择策略");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const res = await fetch("/api/backtest", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          strategy_id: selectedStrategy,
+          start_date: dateRange.start,
+          end_date: dateRange.end,
+          initial_capital: initialCapital,
+        }),
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        // Fetch the result
+        const resultRes = await fetch(`/api/backtest/results/${data.id}`);
+        if (resultRes.ok) {
+          const resultData = await resultRes.json();
+          setResult(resultData);
+        }
+      }
+    } catch (error) {
+      console.error("Failed to run backtest:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const metrics = result?.metrics || {
+    total_return: 21.2,
+    annual_return: 31.8,
+    sharpe_ratio: 1.85,
+    max_drawdown: -8.3,
+    win_rate: 58.6,
+    trade_count: 42,
+  };
+
+  const equityCurve = result?.equity_curve || defaultResults;
+  const trades = result?.trades || defaultTrades;
 
   return (
     <div className={styles.page}>
@@ -45,9 +144,9 @@ export function Backtest() {
             className={styles.select}
           >
             <option value="">请选择策略</option>
-            <option value="td">TD Sequential</option>
-            <option value="rsi">RSI Expert</option>
-            <option value="five">Magic Five Lines</option>
+            <option value="td_sequential">TD Sequential</option>
+            <option value="rsi_expert">RSI Expert</option>
+            <option value="magic_five_lines">Magic Five Lines</option>
           </select>
         </div>
 
@@ -78,14 +177,19 @@ export function Backtest() {
           <h3>初始资金</h3>
           <input
             type="number"
-            defaultValue={100000}
+            value={initialCapital}
+            onChange={(e) => setInitialCapital(Number(e.target.value))}
             className={styles.numberInput}
           />
         </div>
 
-        <button className={styles.runBtn}>
+        <button
+          className={styles.runBtn}
+          onClick={runBacktest}
+          disabled={loading}
+        >
           <Play size={16} />
-          开始回测
+          {loading ? "运行中..." : "开始回测"}
         </button>
       </div>
 
@@ -94,32 +198,34 @@ export function Backtest() {
           <div className={styles.metricCard}>
             <span className={styles.metricLabel}>总收益率</span>
             <span className={`${styles.metricValue} ${styles.metricUp}`}>
-              +21.2%
+              {metrics.total_return > 0 ? "+" : ""}
+              {metrics.total_return}%
             </span>
           </div>
           <div className={styles.metricCard}>
             <span className={styles.metricLabel}>年化收益率</span>
             <span className={`${styles.metricValue} ${styles.metricUp}`}>
-              +31.8%
+              {metrics.annual_return > 0 ? "+" : ""}
+              {metrics.annual_return}%
             </span>
           </div>
           <div className={styles.metricCard}>
             <span className={styles.metricLabel}>夏普比率</span>
-            <span className={styles.metricValue}>1.85</span>
+            <span className={styles.metricValue}>{metrics.sharpe_ratio}</span>
           </div>
           <div className={styles.metricCard}>
             <span className={styles.metricLabel}>最大回撤</span>
             <span className={`${styles.metricValue} ${styles.metricDown}`}>
-              -8.3%
+              {metrics.max_drawdown}%
             </span>
           </div>
           <div className={styles.metricCard}>
             <span className={styles.metricLabel}>胜率</span>
-            <span className={styles.metricValue}>58.6%</span>
+            <span className={styles.metricValue}>{metrics.win_rate}%</span>
           </div>
           <div className={styles.metricCard}>
             <span className={styles.metricLabel}>交易次数</span>
-            <span className={styles.metricValue}>42</span>
+            <span className={styles.metricValue}>{metrics.trade_count}</span>
           </div>
         </div>
 
@@ -133,7 +239,7 @@ export function Backtest() {
           </div>
           <div className={styles.chart}>
             <ResponsiveContainer width="100%" height={350}>
-              <LineChart data={backtestResults}>
+              <LineChart data={equityCurve}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#2a2a38" />
                 <XAxis dataKey="date" stroke="#5a5a6a" fontSize={12} />
                 <YAxis
@@ -180,30 +286,31 @@ export function Backtest() {
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>2024-03-15</td>
-                <td>000001</td>
-                <td className={styles.tradeBuy}>买入</td>
-                <td>12.45</td>
-                <td>1000</td>
-                <td className={styles.tradeProfit}>+2.3%</td>
-              </tr>
-              <tr>
-                <td>2024-04-22</td>
-                <td>600036</td>
-                <td className={styles.tradeSell}>卖出</td>
-                <td>38.92</td>
-                <td>500</td>
-                <td className={styles.tradeLoss}>-1.2%</td>
-              </tr>
-              <tr>
-                <td>2024-05-10</td>
-                <td>000858</td>
-                <td className={styles.tradeBuy}>买入</td>
-                <td>142.30</td>
-                <td>200</td>
-                <td className={styles.tradeProfit}>+4.5%</td>
-              </tr>
+              {trades.map((trade, i) => (
+                <tr key={i}>
+                  <td>{trade.date}</td>
+                  <td>{trade.code}</td>
+                  <td
+                    className={
+                      trade.direction === "buy"
+                        ? styles.tradeBuy
+                        : styles.tradeSell
+                    }
+                  >
+                    {trade.direction === "buy" ? "买入" : "卖出"}
+                  </td>
+                  <td>{trade.price}</td>
+                  <td>{trade.quantity}</td>
+                  <td
+                    className={
+                      trade.profit > 0 ? styles.tradeProfit : styles.tradeLoss
+                    }
+                  >
+                    {trade.profit > 0 ? "+" : ""}
+                    {trade.profit}%
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>

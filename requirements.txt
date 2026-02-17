@@ -6,3 +6,7 @@ tushare
 akshare
 pymongo
 dotenv
+flask
+flask-cors
+tinydb
+python-dotenv

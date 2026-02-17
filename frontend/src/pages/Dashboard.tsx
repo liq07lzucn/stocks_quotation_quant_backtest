@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   AreaChart,
   Area,
@@ -42,7 +42,24 @@ function StatCard({ title, value, change, icon: Icon }: StatCardProps) {
   );
 }
 
-const mockChartData = [
+interface Signal {
+  time: string;
+  code: string;
+  name: string;
+  type: string;
+  strategy: string;
+  price: number;
+}
+
+interface Stock {
+  code: string;
+  name: string;
+  price: number;
+  change: number;
+  volume: number;
+}
+
+const defaultChartData = [
   { time: "09:30", price: 3245.8 },
   { time: "10:00", price: 3251.2 },
   { time: "10:30", price: 3248.6 },
@@ -55,7 +72,7 @@ const mockChartData = [
   { time: "15:00", price: 3275.4 },
 ];
 
-const mockSignals = [
+const defaultSignals = [
   {
     time: "10:25",
     code: "000001",
@@ -82,7 +99,7 @@ const mockSignals = [
   },
 ];
 
-const mockStocks = [
+const defaultStocks = [
   {
     code: "000001",
     name: "平安银行",
@@ -122,6 +139,82 @@ const mockStocks = [
 
 export function Dashboard() {
   const [timeRange, setTimeRange] = useState("1d");
+  const [marketData, setMarketData] = useState(defaultChartData);
+  const [signals, setSignals] = useState<Signal[]>(defaultSignals);
+  const [stocks, setStocks] = useState<Stock[]>(defaultStocks);
+  const [stats, setStats] = useState({
+    marketIndex: "3,275.40",
+    indexChange: 0.92,
+    signalCount: 12,
+    signalChange: 3,
+    stockCount: 156,
+    tradeCount: 8,
+    lastUpdate: "15:00:05",
+  });
+  const [, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    try {
+      const [statsRes, marketRes, signalsRes, watchlistRes] =
+        await Promise.allSettled([
+          fetch("/api/dashboard/stats"),
+          fetch("/api/dashboard/market"),
+          fetch("/api/dashboard/signals?limit=10"),
+          fetch("/api/dashboard/watchlist"),
+        ]);
+
+      if (statsRes.status === "fulfilled" && statsRes.value.ok) {
+        const statsData = await statsRes.value.json();
+        setStats({
+          marketIndex:
+            statsData.marketIndex?.toLocaleString() || stats.marketIndex,
+          indexChange: statsData.indexChange ?? stats.indexChange,
+          signalCount: statsData.signalCount ?? stats.signalCount,
+          signalChange: statsData.signalChange ?? stats.signalChange,
+          stockCount: statsData.stockCount ?? stats.stockCount,
+          tradeCount: statsData.tradeCount ?? stats.tradeCount,
+          lastUpdate: statsData.lastUpdate || stats.lastUpdate,
+        });
+      }
+
+      if (marketRes.status === "fulfilled" && marketRes.value.ok) {
+        const marketDataResult = await marketRes.value.json();
+        if (marketDataResult.chartData?.length > 0) {
+          setMarketData(marketDataResult.chartData);
+        }
+      }
+
+      if (signalsRes.status === "fulfilled" && signalsRes.value.ok) {
+        const signalsData = await signalsRes.value.json();
+        if (signalsData.length > 0) {
+          setSignals(signalsData);
+        }
+      }
+
+      if (watchlistRes.status === "fulfilled" && watchlistRes.value.ok) {
+        const watchlistData = await watchlistRes.value.json();
+        if (watchlistData.length > 0) {
+          setStocks(
+            watchlistData.map((s: any) => ({
+              code: s.code,
+              name: s.name,
+              price: s.price || s.current_price || 0,
+              change: s.change || 0,
+              volume: s.volume || 0,
+            }))
+          );
+        }
+      }
+    } catch (error) {
+      console.log("Using demo data - backend not available");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className={styles.dashboard}>
@@ -141,7 +234,7 @@ export function Dashboard() {
           </div>
           <div className={styles.lastUpdate}>
             <Clock size={14} />
-            <span>最后更新: 15:00:05</span>
+            <span>最后更新: {stats.lastUpdate}</span>
           </div>
         </div>
       </header>
@@ -149,13 +242,27 @@ export function Dashboard() {
       <div className={styles.stats}>
         <StatCard
           title="实时行情"
-          value="3,275.40"
-          change={0.92}
+          value={stats.marketIndex}
+          change={stats.indexChange}
           icon={Activity}
         />
-        <StatCard title="策略信号" value="12" change={3} icon={TrendingUp} />
-        <StatCard title="监控股票" value="156" icon={Database} />
-        <StatCard title="今日交易" value="8" change={-2} icon={TrendingDown} />
+        <StatCard
+          title="策略信号"
+          value={stats.signalCount.toString()}
+          change={stats.signalChange}
+          icon={TrendingUp}
+        />
+        <StatCard
+          title="监控股票"
+          value={stats.stockCount.toString()}
+          icon={Database}
+        />
+        <StatCard
+          title="今日交易"
+          value={stats.tradeCount.toString()}
+          change={-2}
+          icon={TrendingDown}
+        />
       </div>
 
       <div className={styles.grid}>
@@ -167,7 +274,7 @@ export function Dashboard() {
             </div>
             <div className={styles.chart}>
               <ResponsiveContainer width="100%" height={280}>
-                <AreaChart data={mockChartData}>
+                <AreaChart data={marketData}>
                   <defs>
                     <linearGradient
                       id="priceGradient"
@@ -218,10 +325,10 @@ export function Dashboard() {
           <div className={styles.card}>
             <div className={styles.cardHeader}>
               <h2>实时信号</h2>
-              <span className={styles.cardBadge}>3 新</span>
+              <span className={styles.cardBadge}>{signals.length} 新</span>
             </div>
             <div className={styles.signalList}>
-              {mockSignals.map((signal, i) => (
+              {signals.map((signal, i) => (
                 <div key={i} className={styles.signalItem}>
                   <div className={styles.signalTime}>{signal.time}</div>
                   <div className={styles.signalInfo}>
@@ -263,7 +370,7 @@ export function Dashboard() {
               </tr>
             </thead>
             <tbody>
-              {mockStocks.map((stock) => (
+              {stocks.map((stock) => (
                 <tr key={stock.code}>
                   <td className="mono">{stock.code}</td>
                   <td>{stock.name}</td>

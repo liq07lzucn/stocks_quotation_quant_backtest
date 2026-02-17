@@ -260,6 +260,42 @@ Key external libraries from requirements.txt:
 - Check MongoDB connections if database operations fail
 - Verify API keys and environment variables for external services
 
+## Flask API Server
+
+### Starting the API Server
+
+The project includes a Flask API server with AkShare integration for stock data.
+
+```bash
+# Start API server only (port 5000)
+./start_api.sh --kill
+
+# Start frontend only (port 5173)
+./start_frontend.sh --kill
+
+# Start both services
+./start_all.sh --kill
+```
+
+The `--kill` flag stops any existing processes on the respective ports before starting.
+
+### API Endpoints
+
+- `GET /api/stocks/search?q=<query>` - Search for stocks
+- `GET /api/stocks/<symbol>/kline?period=<period>` - Get K-line data
+- `GET /api/cache/clear` - Clear the data cache
+- `GET /api/cache/status` - Get cache status
+- `GET /docs/` - Swagger API documentation
+
+### Swagger Documentation
+
+API documentation is available at http://localhost:5000/docs/ when the server is running.
+
+### Environment Variables
+
+- `PYTHONPATH`: Set automatically by start_api.sh to the project root
+- `FLASK_DEBUG`: Set to false by default
+
 ### Python Version Support
 
 - Supports Python 3.6, 3.7, 3.8, 3.10, 3.11, 3.12, 3.13

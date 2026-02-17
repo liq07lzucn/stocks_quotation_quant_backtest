@@ -1,0 +1,482 @@
+import { useState, useEffect, useCallback } from "react";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { Search, ArrowLeft, RefreshCw, Activity } from "lucide-react";
+import {
+  ComposedChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  ReferenceLine,
+  Cell,
+} from "recharts";
+import styles from "./StockDetail.module.css";
+
+interface StockInfo {
+  code: string;
+  code_location: string;
+  name: string;
+  latest_price: number;
+  change: number;
+  change_amount: number;
+  volume: number;
+  amount: number;
+  open: number;
+  high: number;
+  low: number;
+  pre_close: number;
+  turnover: number;
+  pe: number;
+  pb: number;
+  market_cap: number;
+  update_time: string;
+}
+
+interface KlineData {
+  date: string;
+  open: number;
+  close: number;
+  high: number;
+  low: number;
+  volume: number;
+  amount: number;
+  amplitude: number;
+  pct_change: number;
+  change: number;
+  turnover: number;
+}
+
+interface SearchResult {
+  code: string;
+  code_location: string;
+  name: string;
+  price: number;
+  change: number;
+}
+
+// K 线数据转换为 Recharts 格式
+function convertKlineToChartData(klines: KlineData[]) {
+  return klines.map((item) => {
+    const isUp = item.close >= item.open;
+    return {
+      date: item.date,
+      open: item.open,
+      close: item.close,
+      high: item.high,
+      low: item.low,
+      volume: item.volume,
+      amount: item.amount,
+      isUp,
+      // 用于绘制蜡烛图
+      barTop: isUp ? item.close : item.open,
+      barBottom: isUp ? item.open : item.close,
+      barHeight: Math.abs(item.close - item.open),
+    };
+  });
+}
+
+export function StockDetail() {
+  const { symbol } = useParams<{ symbol: string }>();
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const [stockInfo, setStockInfo] = useState<StockInfo | null>(null);
+  const [klineData, setKlineData] = useState<KlineData[]>([]);
+  const [chartData, setChartData] = useState<any[]>([]);
+  const [searchKeyword, setSearchKeyword] = useState("");
+  const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
+  const [showSearch, setShowSearch] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [period, setPeriod] = useState(searchParams.get("period") || "daily");
+  const [error, setError] = useState("");
+
+  const currentSymbol = symbol || "000001";
+
+  // 加载股票数据
+  const loadStockData = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      // 并行获取股票信息和 K 线数据
+      const [infoRes, klineRes] = await Promise.all([
+        fetch(`/api/stocks/${currentSymbol}/info`),
+        fetch(`/api/stocks/${currentSymbol}/kline?period=${period}`),
+      ]);
+
+      if (infoRes.ok) {
+        const infoData = await infoRes.json();
+        if (!infoData.error) {
+          setStockInfo(infoData);
+        }
+      }
+
+      if (klineRes.ok) {
+        const klineResult = await klineRes.json();
+        if (klineResult.data && klineResult.data.length > 0) {
+          setKlineData(klineResult.data);
+          setChartData(convertKlineToChartData(klineResult.data));
+        } else {
+          setError("暂无该股票的 K 线数据");
+        }
+      } else {
+        setError("获取 K 线数据失败");
+      }
+    } catch (err) {
+      console.error("Error loading stock data:", err);
+      setError("加载数据失败，请检查网络连接");
+    } finally {
+      setLoading(false);
+    }
+  }, [currentSymbol, period]);
+
+  // 当股票代码或周期变化时加载数据
+  useEffect(() => {
+    loadStockData();
+  }, [loadStockData]);
+
+  // 搜索股票
+  const handleSearch = async (keyword: string) => {
+    setSearchKeyword(keyword);
+    if (keyword.length < 2) {
+      setSearchResults([]);
+      return;
+    }
+
+    try {
+      const res = await fetch(
+        `/api/stocks/search?q=${encodeURIComponent(keyword)}`
+      );
+      if (res.ok) {
+        const data = await res.json();
+        setSearchResults(data.results || []);
+        setShowSearch(true);
+      }
+    } catch (err) {
+      console.error("Search error:", err);
+    }
+  };
+
+  // 选择股票
+  const selectStock = (code: string) => {
+    setShowSearch(false);
+    setSearchKeyword("");
+    navigate(`/stock/${code}?period=${period}`);
+  };
+
+  // 切换周期
+  const changePeriod = (newPeriod: string) => {
+    setPeriod(newPeriod);
+    setSearchParams({ period: newPeriod });
+  };
+
+  // 格式化数字
+  const formatNumber = (num: number, decimals = 2) => {
+    if (num === undefined || num === null) return "--";
+    return num.toFixed(decimals);
+  };
+
+  // 格式化成交量
+  const formatVolume = (num: number) => {
+    if (num === undefined || num === null) return "--";
+    if (num >= 100000000) {
+      return (num / 100000000).toFixed(2) + "亿";
+    } else if (num >= 10000) {
+      return (num / 10000).toFixed(2) + "万";
+    }
+    return num.toString();
+  };
+
+  // 格式化市值
+  const formatMarketCap = (num: number) => {
+    if (num === undefined || num === null) return "--";
+    if (num >= 100000000) {
+      return (num / 100000000).toFixed(2) + "亿";
+    }
+    return num.toString();
+  };
+
+  // 自定义 K 线 Tooltip
+  const CustomTooltip = ({ active, payload }: any) => {
+    if (active && payload && payload.length > 0) {
+      const data = payload[0].payload;
+      return (
+        <div className={styles.tooltip}>
+          <div className={styles.tooltipDate}>{data.date}</div>
+          <div className={styles.tooltipRow}>
+            <span>开盘:</span>
+            <span>{formatNumber(data.open)}</span>
+          </div>
+          <div className={styles.tooltipRow}>
+            <span>收盘:</span>
+            <span className={data.isUp ? styles.up : styles.down}>
+              {formatNumber(data.close)}
+            </span>
+          </div>
+          <div className={styles.tooltipRow}>
+            <span>最高:</span>
+            <span>{formatNumber(data.high)}</span>
+          </div>
+          <div className={styles.tooltipRow}>
+            <span>最低:</span>
+            <span>{formatNumber(data.low)}</span>
+          </div>
+          <div className={styles.tooltipRow}>
+            <span>成交量:</span>
+            <span>{formatVolume(data.volume)}</span>
+          </div>
+        </div>
+      );
+    }
+    return null;
+  };
+
+  return (
+    <div className={styles.container}>
+      <header className={styles.header}>
+        <div className={styles.headerLeft}>
+          <button
+            className={styles.backButton}
+            onClick={() => navigate("/dashboard")}
+          >
+            <ArrowLeft size={20} />
+          </button>
+          <div className={styles.stockInfo}>
+            <h1 className={styles.stockName}>
+              {stockInfo?.name || currentSymbol}
+            </h1>
+            <span className={styles.stockCode}>
+              {stockInfo?.code_location === "sh" ? "SH" : "SZ"}
+              {currentSymbol}
+            </span>
+          </div>
+        </div>
+
+        <div className={styles.searchContainer}>
+          <div className={styles.searchBox}>
+            <Search size={18} className={styles.searchIcon} />
+            <input
+              type="text"
+              placeholder="搜索股票代码或名称..."
+              value={searchKeyword}
+              onChange={(e) => handleSearch(e.target.value)}
+              onFocus={() => searchResults.length > 0 && setShowSearch(true)}
+              className={styles.searchInput}
+            />
+          </div>
+
+          {showSearch && searchResults.length > 0 && (
+            <div className={styles.searchResults}>
+              {searchResults.map((result) => (
+                <div
+                  key={result.code}
+                  className={styles.searchResultItem}
+                  onClick={() => selectStock(result.code)}
+                >
+                  <span className={styles.resultCode}>{result.code}</span>
+                  <span className={styles.resultName}>{result.name}</span>
+                  <span
+                    className={
+                      result.change >= 0 ? styles.resultUp : styles.resultDown
+                    }
+                  >
+                    {result.change >= 0 ? "+" : ""}
+                    {formatNumber(result.change)}%
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <button
+          className={styles.refreshButton}
+          onClick={loadStockData}
+          disabled={loading}
+        >
+          <RefreshCw size={18} className={loading ? styles.spinning : ""} />
+        </button>
+      </header>
+
+      {stockInfo && (
+        <div className={styles.infoCard}>
+          <div className={styles.priceSection}>
+            <span
+              className={
+                stockInfo.change >= 0 ? styles.priceUp : styles.priceDown
+              }
+            >
+              {formatNumber(stockInfo.latest_price)}
+            </span>
+            <div className={styles.changeSection}>
+              <span
+                className={
+                  stockInfo.change >= 0 ? styles.changeUp : styles.changeDown
+                }
+              >
+                {stockInfo.change >= 0 ? "+" : ""}
+                {formatNumber(stockInfo.change_amount)}
+              </span>
+              <span
+                className={
+                  stockInfo.change >= 0 ? styles.changeUp : styles.changeDown
+                }
+              >
+                {stockInfo.change >= 0 ? "+" : ""}
+                {formatNumber(stockInfo.change)}%
+              </span>
+            </div>
+          </div>
+
+          <div className={styles.statsGrid}>
+            <div className={styles.statItem}>
+              <span className={styles.statLabel}>今开</span>
+              <span className={styles.statValue}>
+                {formatNumber(stockInfo.open)}
+              </span>
+            </div>
+            <div className={styles.statItem}>
+              <span className={styles.statLabel}>最高</span>
+              <span className={styles.statValue}>
+                {formatNumber(stockInfo.high)}
+              </span>
+            </div>
+            <div className={styles.statItem}>
+              <span className={styles.statLabel}>最低</span>
+              <span className={styles.statValue}>
+                {formatNumber(stockInfo.low)}
+              </span>
+            </div>
+            <div className={styles.statItem}>
+              <span className={styles.statLabel}>昨收</span>
+              <span className={styles.statValue}>
+                {formatNumber(stockInfo.pre_close)}
+              </span>
+            </div>
+            <div className={styles.statItem}>
+              <span className={styles.statLabel}>成交量</span>
+              <span className={styles.statValue}>
+                {formatVolume(stockInfo.volume)}
+              </span>
+            </div>
+            <div className={styles.statItem}>
+              <span className={styles.statLabel}>成交额</span>
+              <span className={styles.statValue}>
+                {formatVolume(stockInfo.amount)}
+              </span>
+            </div>
+            <div className={styles.statItem}>
+              <span className={styles.statLabel}>换手率</span>
+              <span className={styles.statValue}>
+                {formatNumber(stockInfo.turnover)}%
+              </span>
+            </div>
+            <div className={styles.statItem}>
+              <span className={styles.statLabel}>市值</span>
+              <span className={styles.statValue}>
+                {formatMarketCap(stockInfo.market_cap)}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className={styles.periodSelector}>
+        {[
+          { key: "daily", label: "日线" },
+          { key: "weekly", label: "周线" },
+          { key: "monthly", label: "月线" },
+        ].map((p) => (
+          <button
+            key={p.key}
+            className={period === p.key ? styles.periodActive : ""}
+            onClick={() => changePeriod(p.key)}
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
+
+      {error && (
+        <div className={styles.errorMessage}>
+          <Activity size={16} />
+          <span>{error}</span>
+        </div>
+      )}
+
+      <div className={styles.chartContainer}>
+        <ResponsiveContainer width="100%" height="100%">
+          <ComposedChart
+            data={chartData}
+            margin={{ top: 20, right: 30, left: 20, bottom: 20 }}
+          >
+            <XAxis
+              dataKey="date"
+              stroke="#8b8b9a"
+              tick={{ fontSize: 12 }}
+              tickLine={false}
+            />
+            <YAxis
+              yAxisId="price"
+              orientation="right"
+              stroke="#8b8b9a"
+              tick={{ fontSize: 12 }}
+              tickLine={false}
+              domain={["auto", "auto"]}
+            />
+            <Tooltip content={<CustomTooltip />} />
+
+            {chartData.map((entry, index) => (
+              <ReferenceLine
+                key={`line-${index}`}
+                yAxisId="price"
+                segment={[
+                  { x: entry.date, y: entry.low },
+                  { x: entry.date, y: entry.high },
+                ]}
+                stroke={entry.isUp ? "#ff4d4d" : "#00d4aa"}
+                strokeWidth={1}
+              />
+            ))}
+
+            <Bar
+              yAxisId="price"
+              dataKey="barTop"
+              barSize={8}
+              shape={(props: any) => {
+                const { x, y, width, height, payload } = props;
+                return (
+                  <rect
+                    x={x}
+                    y={y}
+                    width={width}
+                    height={Math.max(height, 1)}
+                    fill={payload.isUp ? "#ff4d4d" : "#00d4aa"}
+                  />
+                );
+              }}
+            >
+              {chartData.map((entry, index) => (
+                <Cell
+                  key={`cell-${index}`}
+                  fill={entry.isUp ? "#ff4d4d" : "#00d4aa"}
+                />
+              ))}
+            </Bar>
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
+
+      <div className={styles.dataInfo}>
+        <span>
+          数据更新时间:{" "}
+          {stockInfo?.update_time
+            ? new Date(stockInfo.update_time).toLocaleString()
+            : "--"}
+        </span>
+        <span>共 {klineData.length} 条 K 线数据</span>
+        <span>数据来源: AkShare</span>
+      </div>
+    </div>
+  );
+}

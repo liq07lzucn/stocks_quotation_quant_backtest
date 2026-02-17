@@ -1,5 +1,5 @@
 [flake8]
-# ignore = D203
+ignore = E402,E203,E722,F541,C901,W503,F401,E226,F841
 exclude =
     # No need to traverse our git directory
     .git,

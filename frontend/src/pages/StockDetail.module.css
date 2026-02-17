@@ -1,0 +1,392 @@
+.container {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Header */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.backButton {
+  background: transparent;
+  border: 1px solid #2a2a38;
+  color: #8b8b9a;
+  padding: 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.backButton:hover {
+  background: #2a2a38;
+  color: #fff;
+}
+
+.stockInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stockName {
+  font-size: 24px;
+  font-weight: 600;
+  color: #fff;
+  margin: 0;
+}
+
+.stockCode {
+  font-size: 14px;
+  color: #8b8b9a;
+}
+
+/* Search */
+.searchContainer {
+  position: relative;
+  flex: 1;
+  max-width: 400px;
+}
+
+.searchBox {
+  position: relative;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #8b8b9a;
+}
+
+.searchInput {
+  width: 100%;
+  padding: 10px 12px 10px 40px;
+  background: #1a1a24;
+  border: 1px solid #2a2a38;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.searchInput:focus {
+  border-color: #00d4aa;
+}
+
+.searchInput::placeholder {
+  color: #5a5a6a;
+}
+
+.searchResults {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 8px;
+  background: #1a1a24;
+  border: 1px solid #2a2a38;
+  border-radius: 8px;
+  max-height: 300px;
+  overflow-y: auto;
+  z-index: 100;
+}
+
+.searchResultItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.searchResultItem:hover {
+  background: #2a2a38;
+}
+
+.resultCode {
+  font-family: monospace;
+  font-size: 14px;
+  color: #fff;
+  min-width: 60px;
+}
+
+.resultName {
+  flex: 1;
+  font-size: 14px;
+  color: #8b8b9a;
+}
+
+.resultUp {
+  color: #ff4d4d;
+  font-size: 13px;
+}
+
+.resultDown {
+  color: #00d4aa;
+  font-size: 13px;
+}
+
+/* Refresh Button */
+.refreshButton {
+  background: transparent;
+  border: 1px solid #2a2a38;
+  color: #8b8b9a;
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.refreshButton:hover {
+  background: #2a2a38;
+  color: #fff;
+}
+
+.refreshButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.spinning {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Info Card */
+.infoCard {
+  background: #1a1a24;
+  border: 1px solid #2a2a38;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.priceSection {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.priceUp {
+  font-size: 32px;
+  font-weight: 600;
+  color: #ff4d4d;
+}
+
+.priceDown {
+  font-size: 32px;
+  font-weight: 600;
+  color: #00d4aa;
+}
+
+.changeSection {
+  display: flex;
+  gap: 12px;
+}
+
+.changeUp {
+  font-size: 14px;
+  color: #ff4d4d;
+  padding: 4px 8px;
+  background: rgba(255, 77, 77, 0.1);
+  border-radius: 4px;
+}
+
+.changeDown {
+  font-size: 14px;
+  color: #00d4aa;
+  padding: 4px 8px;
+  background: rgba(0, 212, 170, 0.1);
+  border-radius: 4px;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 16px;
+}
+
+.statItem {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.statLabel {
+  font-size: 12px;
+  color: #8b8b9a;
+}
+
+.statValue {
+  font-size: 14px;
+  color: #fff;
+  font-weight: 500;
+}
+
+/* Period Selector */
+.periodSelector {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.periodSelector button {
+  padding: 8px 16px;
+  background: #1a1a24;
+  border: 1px solid #2a2a38;
+  border-radius: 6px;
+  color: #8b8b9a;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.periodSelector button:hover {
+  background: #2a2a38;
+  color: #fff;
+}
+
+.periodActive {
+  background: #00d4aa !important;
+  border-color: #00d4aa !important;
+  color: #1a1a24 !important;
+}
+
+/* Error Message */
+.errorMessage {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: rgba(255, 77, 77, 0.1);
+  border: 1px solid rgba(255, 77, 77, 0.3);
+  border-radius: 8px;
+  color: #ff4d4d;
+  margin-bottom: 16px;
+}
+
+/* Chart Container */
+.chartContainer {
+  background: #1a1a24;
+  border: 1px solid #2a2a38;
+  border-radius: 12px;
+  padding: 16px;
+  height: 500px;
+}
+
+.chart {
+  width: 100%;
+  height: 100%;
+}
+
+/* Data Info */
+.dataInfo {
+  display: flex;
+  gap: 24px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #2a2a38;
+  font-size: 12px;
+  color: #8b8b9a;
+}
+
+/* Tooltip */
+.tooltip {
+  background: #1a1a24;
+  border: 1px solid #2a2a38;
+  border-radius: 8px;
+  padding: 12px;
+  min-width: 150px;
+}
+
+.tooltipDate {
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #2a2a38;
+}
+
+.tooltipRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+  font-size: 13px;
+}
+
+.tooltipRow span:first-child {
+  color: #8b8b9a;
+}
+
+.tooltipRow span:last-child {
+  color: #fff;
+  font-weight: 500;
+}
+
+.up {
+  color: #ff4d4d;
+}
+
+.down {
+  color: #00d4aa;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .container {
+    padding: 16px;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .searchContainer {
+    max-width: none;
+    order: 3;
+  }
+
+  .statsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .chartContainer {
+    height: 400px;
+  }
+
+  .dataInfo {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
