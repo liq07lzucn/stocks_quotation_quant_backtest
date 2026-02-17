@@ -137,7 +137,7 @@ python backend/visualization/plot_kline.py
 ./start_frontend.sh --kill  # 前端
 ```
 
-访问 http://localhost:5173 查看前端页面，API文档 http://localhost:5000/docs/
+访问 http://localhost:5173 查看前端页面，API 文档 http://localhost:5000/docs/
 
 ## 📁 项目结构
 
