@@ -126,11 +126,29 @@ python backend/visualization/plot_kline.py
 # 在浏览器中打开生成的 k.html 文件
 ```
 
+### 启动 Web 服务
+
+```bash
+# 启动后端API (端口5000) + 前端 (端口5173)
+./start_all.sh --kill
+
+# 或者单独启动
+./start_api.sh --kill    # 后端API
+./start_frontend.sh --kill  # 前端
+```
+
+访问 http://localhost:5173 查看前端页面，API文档 http://localhost:5000/docs/
+
 ## 📁 项目结构
 
 ```
 stocks_quotation_quant_backtest/
 ├── backend/                      # 源代码目录
+│   ├── api/                   # Flask API 服务
+│   │   ├── app.py            # Flask 应用
+│   │   ├── routes.py         # API 路由
+│   │   ├── database.py       # 数据库模型
+│   │   └── stock_service_*.py  # 股票数据服务
 │   ├── data_collection/      # 数据采集模块
 │   │   ├── collectors/       # 各数据源采集器
 │   │   │   ├── tushare.py    # Tushare数据源
@@ -140,7 +158,8 @@ stocks_quotation_quant_backtest/
 │   ├── strategies/           # 量化策略模块
 │   └── visualization/        # 可视化模块
 │       └── plot_kline.py     # K线图生成
-├── frontend/                   # 前端目录 (待开发)
+├── frontend/                   # 前端目录 (React + Vite)
+├── start_*.sh                  # 启动脚本
 ├── config/                   # 配置文件
 │   ├── database/            # 数据库配置
 │   ├── docker/              # Docker配置
