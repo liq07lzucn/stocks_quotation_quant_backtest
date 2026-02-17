@@ -35,16 +35,37 @@ interface StockInfo {
 
 interface KlineData {
   date: string;
-  open: number;
-  close: number;
-  high: number;
-  low: number;
+  open_price: number;
+  close_price: number;
+  high_price: number;
+  low_price: number;
   volume: number;
   amount: number;
   amplitude: number;
   pct_change: number;
-  change: number;
+  price_change: number;
   turnover: number;
+}
+
+// K 线数据转换为 Recharts 格式
+function convertKlineToChartData(klines: KlineData[]) {
+  return klines.map((item) => {
+    const isUp = item.close_price >= item.open_price;
+    return {
+      date: item.date,
+      open: item.open_price,
+      close: item.close_price,
+      high: item.high_price,
+      low: item.low_price,
+      volume: item.volume,
+      amount: item.amount,
+      isUp,
+      // 用于绘制蜡烛图
+      barTop: isUp ? item.close_price : item.open_price,
+      barBottom: isUp ? item.open_price : item.close_price,
+      barHeight: Math.abs(item.close_price - item.open_price),
+    };
+  });
 }
 
 interface SearchResult {
