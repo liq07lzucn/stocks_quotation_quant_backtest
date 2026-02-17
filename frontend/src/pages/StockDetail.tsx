@@ -76,27 +76,6 @@ interface SearchResult {
   change: number;
 }
 
-// K 线数据转换为 Recharts 格式
-function convertKlineToChartData(klines: KlineData[]) {
-  return klines.map((item) => {
-    const isUp = item.close >= item.open;
-    return {
-      date: item.date,
-      open: item.open,
-      close: item.close,
-      high: item.high,
-      low: item.low,
-      volume: item.volume,
-      amount: item.amount,
-      isUp,
-      // 用于绘制蜡烛图
-      barTop: isUp ? item.close : item.open,
-      barBottom: isUp ? item.open : item.close,
-      barHeight: Math.abs(item.close - item.open),
-    };
-  });
-}
-
 export function StockDetail() {
   const { symbol } = useParams<{ symbol: string }>();
   const navigate = useNavigate();
