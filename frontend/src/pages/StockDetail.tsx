@@ -8,10 +8,70 @@ import {
   YAxis,
   Tooltip,
   ResponsiveContainer,
-  ReferenceLine,
-  Cell,
+  Line,
 } from "recharts";
 import styles from "./StockDetail.module.css";
+
+// 计算简单移动平均线
+function calculateMA(values: number[], period: number): (number | null)[] {
+  const result: (number | null)[] = [];
+  for (let i = 0; i < values.length; i++) {
+    if (i < period - 1) {
+      result.push(null);
+    } else {
+      const sum = values
+        .slice(i - period + 1, i + 1)
+        .reduce((a, b) => a + b, 0);
+      result.push(sum / period);
+    }
+  }
+  return result;
+}
+
+// K 线数据转换为 Recharts 格式，包含均线数据
+function convertKlineToChartData(klines: KlineData[]) {
+  const closePrices = klines.map((k) => k.close_price);
+
+  // 计算各周期均线
+  const ma5 = calculateMA(closePrices, 5);
+  const ma10 = calculateMA(closePrices, 10);
+  const ma20 = calculateMA(closePrices, 20);
+  const ma30 = calculateMA(closePrices, 30);
+  const ma60 = calculateMA(closePrices, 60);
+
+  return klines.map((item, index) => {
+    const isUp = item.close_price >= item.open_price;
+    return {
+      date: item.date,
+      open: item.open_price,
+      close: item.close_price,
+      high: item.high_price,
+      low: item.low_price,
+      volume: item.volume,
+      amount: item.amount,
+      isUp,
+      ma5: ma5[index],
+      ma10: ma10[index],
+      ma20: ma20[index],
+      ma30: ma30[index],
+      ma60: ma60[index],
+    };
+  });
+}
+
+interface KlineData {
+  date: string;
+  open_price: number;
+  close_price: number;
+  high_price: number;
+  low_price: number;
+  volume: number;
+  amount: number;
+  amplitude: number;
+  pct_change: number;
+  price_change: number;
+  turnover: number;
+}
 
 interface StockInfo {
   code: string;
@@ -33,39 +93,56 @@ interface StockInfo {
   update_time: string;
 }
 
-interface KlineData {
-  date: string;
-  open_price: number;
-  close_price: number;
-  high_price: number;
-  low_price: number;
-  volume: number;
-  amount: number;
-  amplitude: number;
-  pct_change: number;
-  price_change: number;
-  turnover: number;
-}
+// 自定义蜡烛图形状 - 包含实体和上下影线
+function Candlestick(props: any) {
+  const { x, y, width, height, payload } = props;
+  if (!payload) {
+    return <g />;
+  }
 
-// K 线数据转换为 Recharts 格式
-function convertKlineToChartData(klines: KlineData[]) {
-  return klines.map((item) => {
-    const isUp = item.close_price >= item.open_price;
-    return {
-      date: item.date,
-      open: item.open_price,
-      close: item.close_price,
-      high: item.high_price,
-      low: item.low_price,
-      volume: item.volume,
-      amount: item.amount,
-      isUp,
-      // 用于绘制蜡烛图
-      barTop: isUp ? item.close_price : item.open_price,
-      barBottom: isUp ? item.open_price : item.close_price,
-      barHeight: Math.abs(item.close_price - item.open_price),
-    };
-  });
+  const { open, close, high, low, isUp } = payload;
+  if (open == null || close == null || high == null || low == null) {
+    return <g />;
+  }
+
+  const barWidth = Math.max(width - 2, 4);
+  const centerX = x + width / 2;
+  const color = isUp ? "#ff4d4d" : "#00d4aa";
+
+  // Recharts Bar height 是从 baseline 到 value
+  // 需要用 payload 中的价格来计算正确的影线位置
+  const baseline = y + height;
+
+  // 从 bar 高度反推价格比例
+  const maxPrice = Math.max(open, close, high);
+  const minPrice = Math.min(open, close, low);
+  const priceRange = maxPrice - minPrice || 1;
+
+  // 计算影线位置
+  const highY = baseline - ((high - minPrice) / priceRange) * height;
+  const lowY = baseline - ((low - minPrice) / priceRange) * height;
+  const openY = baseline - ((open - minPrice) / priceRange) * height;
+  const closeY = baseline - ((close - minPrice) / priceRange) * height;
+
+  return (
+    <g>
+      <line
+        x1={centerX}
+        y1={highY}
+        x2={centerX}
+        y2={lowY}
+        stroke={color}
+        strokeWidth={1}
+      />
+      <rect
+        x={x + 1}
+        y={Math.min(openY, closeY)}
+        width={barWidth}
+        height={Math.max(Math.abs(closeY - openY), 1)}
+        fill={color}
+      />
+    </g>
+  );
 }
 
 interface SearchResult {
@@ -224,6 +301,27 @@ export function StockDetail() {
           <div className={styles.tooltipRow}>
             <span>成交量:</span>
             <span>{formatVolume(data.volume)}</span>
+          </div>
+          <div className={styles.tooltipDivider} />
+          <div className={styles.tooltipRow}>
+            <span style={{ color: "#ff6b6b" }}>MA5:</span>
+            <span>{formatNumber(data.ma5)}</span>
+          </div>
+          <div className={styles.tooltipRow}>
+            <span style={{ color: "#ffa94d" }}>MA10:</span>
+            <span>{formatNumber(data.ma10)}</span>
+          </div>
+          <div className={styles.tooltipRow}>
+            <span style={{ color: "#69db7c" }}>MA20:</span>
+            <span>{formatNumber(data.ma20)}</span>
+          </div>
+          <div className={styles.tooltipRow}>
+            <span style={{ color: "#74c0fc" }}>MA30:</span>
+            <span>{formatNumber(data.ma30)}</span>
+          </div>
+          <div className={styles.tooltipRow}>
+            <span style={{ color: "#da77f2" }}>MA60:</span>
+            <span>{formatNumber(data.ma60)}</span>
           </div>
         </div>
       );
@@ -426,43 +524,57 @@ export function StockDetail() {
             />
             <Tooltip content={<CustomTooltip />} />
 
-            {chartData.map((entry, index) => (
-              <ReferenceLine
-                key={`line-${index}`}
-                yAxisId="price"
-                segment={[
-                  { x: entry.date, y: entry.low },
-                  { x: entry.date, y: entry.high },
-                ]}
-                stroke={entry.isUp ? "#ff4d4d" : "#00d4aa"}
-                strokeWidth={1}
-              />
-            ))}
-
             <Bar
               yAxisId="price"
-              dataKey="barTop"
+              dataKey="close"
               barSize={8}
-              shape={(props: any) => {
-                const { x, y, width, height, payload } = props;
-                return (
-                  <rect
-                    x={x}
-                    y={y}
-                    width={width}
-                    height={Math.max(height, 1)}
-                    fill={payload.isUp ? "#ff4d4d" : "#00d4aa"}
-                  />
-                );
-              }}
-            >
-              {chartData.map((entry, index) => (
-                <Cell
-                  key={`cell-${index}`}
-                  fill={entry.isUp ? "#ff4d4d" : "#00d4aa"}
-                />
-              ))}
-            </Bar>
+              shape={Candlestick}
+            />
+            <Line
+              yAxisId="price"
+              type="monotone"
+              dataKey="ma5"
+              stroke="#ff6b6b"
+              strokeWidth={1}
+              dot={false}
+              name="MA5"
+            />
+            <Line
+              yAxisId="price"
+              type="monotone"
+              dataKey="ma10"
+              stroke="#ffa94d"
+              strokeWidth={1}
+              dot={false}
+              name="MA10"
+            />
+            <Line
+              yAxisId="price"
+              type="monotone"
+              dataKey="ma20"
+              stroke="#69db7c"
+              strokeWidth={1}
+              dot={false}
+              name="MA20"
+            />
+            <Line
+              yAxisId="price"
+              type="monotone"
+              dataKey="ma30"
+              stroke="#74c0fc"
+              strokeWidth={1}
+              dot={false}
+              name="MA30"
+            />
+            <Line
+              yAxisId="price"
+              type="monotone"
+              dataKey="ma60"
+              stroke="#da77f2"
+              strokeWidth={1}
+              dot={false}
+              name="MA60"
+            />
           </ComposedChart>
         </ResponsiveContainer>
       </div>

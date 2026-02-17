@@ -353,6 +353,12 @@
   font-weight: 500;
 }
 
+.tooltipDivider {
+  height: 1px;
+  background: #2a2a38;
+  margin: 8px 0;
+}
+
 .up {
   color: #ff4d4d;
 }
