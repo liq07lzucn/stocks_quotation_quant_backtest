@@ -6,8 +6,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.strategies.magic_five_lines_strategy import calculate_five_lines_signals
-from src.strategies.magic_five_lines_strategy import MagicFiveLinesStrategy
+from backend.strategies.magic_five_lines_strategy import calculate_five_lines_signals
+from backend.strategies.magic_five_lines_strategy import MagicFiveLinesStrategy
 
 
 class TestMagicFiveLinesStrategy:

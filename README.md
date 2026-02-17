@@ -107,22 +107,22 @@ cp config/environment/.env.template .env
 
 ```bash
 # 1. 采集实时行情数据 (EasyQuotation)
-python src/data_collection/collectors/easyquotation.py
+python backend/data_collection/collectors/easyquotation.py
 
 # 2. 获取历史数据 (Tushare)
 # 需要先设置TUSHARE_TOKEN环境变量
 export TUSHARE_TOKEN="your_token_here"
-python src/data_collection/collectors/tushare.py
+python backend/data_collection/collectors/tushare.py
 
 # 3. 批量下载历史K线数据 (Baostock)
-python src/data_collection/collectors/baostock.py
+python backend/data_collection/collectors/baostock.py
 ```
 
 ### 数据可视化
 
 ```bash
 # 生成K线图表
-python src/visualization/plot_kline.py
+python backend/visualization/plot_kline.py
 # 在浏览器中打开生成的 k.html 文件
 ```
 
@@ -130,7 +130,7 @@ python src/visualization/plot_kline.py
 
 ```
 stocks_quotation_quant_backtest/
-├── src/                      # 源代码目录
+├── backend/                      # 源代码目录
 │   ├── data_collection/      # 数据采集模块
 │   │   ├── collectors/       # 各数据源采集器
 │   │   │   ├── tushare.py    # Tushare数据源
@@ -140,6 +140,7 @@ stocks_quotation_quant_backtest/
 │   ├── strategies/           # 量化策略模块
 │   └── visualization/        # 可视化模块
 │       └── plot_kline.py     # K线图生成
+├── frontend/                   # 前端目录 (待开发)
 ├── config/                   # 配置文件
 │   ├── database/            # 数据库配置
 │   ├── docker/              # Docker配置

@@ -21,7 +21,7 @@
 ## 文件结构
 
 ```
-src/strategies/
+backend/strategies/
 ├── __init__.py                  # 模块导出
 ├── td_sequential_strategy.py    # 核心策略实现
 ├── td_backtester.py             # 回测框架
@@ -127,13 +127,13 @@ save_td_chart(df, filename="td_chart.html", title="股票TD九转分析")
 
 ```bash
 # 运行策略示例
-python src/strategies/td_strategy_examples.py
+python backend/strategies/td_strategy_examples.py
 
 # 运行可视化示例
-python src/strategies/td_visualization.py
+python backend/strategies/td_visualization.py
 
 # 运行策略主文件
-python src/strategies/td_sequential_strategy.py
+python backend/strategies/td_sequential_strategy.py
 ```
 
 ## 注意事项

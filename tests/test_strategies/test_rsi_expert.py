@@ -6,8 +6,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.strategies.rsi_expert_strategy import calculate_rsi_signals
-from src.strategies.rsi_expert_strategy import RSIExpertStrategy
+from backend.strategies.rsi_expert_strategy import calculate_rsi_signals
+from backend.strategies.rsi_expert_strategy import RSIExpertStrategy
 
 
 class TestRSIExpertStrategy:

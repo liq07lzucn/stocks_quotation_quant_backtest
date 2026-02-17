@@ -85,7 +85,7 @@ Guidelines for agentic coding agents working in this stock quotation and quantit
 
 ```
 stocks_quotation_quant_backtest/
-├── src/                      # Source code
+├── backend/                     # Backend source code
 │   ├── data_collection/      # Data fetching scripts
 │   │   ├── collectors/       # Data source collectors
 │   │   └── processors/       # Data processors
@@ -104,6 +104,7 @@ stocks_quotation_quant_backtest/
 │   │   ├── magic_five_lines_examples.py   # 五线谱示例
 │   │   └── magic_five_lines_visualization.py # 五线谱可视化
 │   └── visualization/        # Visualization tools
+├── frontend/                   # Frontend (TODO: to be developed)
 ├── tests/                    # Test files
 │   └── test_strategies/      # Strategy tests
 │       ├── test_td_sequential.py

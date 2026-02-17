@@ -6,8 +6,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.strategies.td_sequential_strategy import calculate_td_scores
-from src.strategies.td_sequential_strategy import TDSequentialStrategy
+from backend.strategies.td_sequential_strategy import calculate_td_scores
+from backend.strategies.td_sequential_strategy import TDSequentialStrategy
 
 
 class TestTDSequentialStrategy:
