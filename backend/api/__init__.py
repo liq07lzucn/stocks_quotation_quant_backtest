@@ -8,7 +8,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 
 from backend.api.app import create_app
-from backend.api.database import (
+# 使用 MongoDB 适配层
+from backend.api.database_mongodb import (
     stocks_table,
     signals_table,
     strategies_table,

@@ -9,7 +9,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 
 from flask import Blueprint, jsonify, request
 from datetime import datetime
-from backend.api.database import (
+# 使用 MongoDB 适配层（兼容原有接口）
+from backend.api.database_mongodb import (
     stocks_table,
     signals_table,
     strategies_table,
@@ -21,11 +22,8 @@ from backend.api.database import (
     BacktestResult,
     Setting,
 )
-from backend.api.stock_service_persistent import (
-    stock_service,
-    get_cache_info,
-    clear_cache,
-)
+# 使用 MongoDB 股票服务
+from backend.api.stock_service_mongodb import StockServiceMongoDB as stock_service
 
 api = Blueprint("api", __name__)
 
