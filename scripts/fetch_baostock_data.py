@@ -160,6 +160,7 @@ def fetch_all_stocks(days=365):
     # 获取股票名称
     co_col = db["co_stocks"]
     skip_count = 0
+    skip_details = {}  # 记录每种类型的跳过数量
 
     for code in codes:
         # 从 MongoDB 获取股票信息
@@ -171,17 +172,22 @@ def fetch_all_stocks(days=365):
             # 检查是否退市
             if list_status != "L":
                 skip_count += 1
+                skip_details["退市股"] = skip_details.get("退市股", 0) + 1
                 continue
 
             # 检查是否包含跳过关键词
             should_skip = False
+            matched_keyword = None
             for keyword in skip_keywords:
                 if keyword in name:
                     should_skip = True
+                    matched_keyword = keyword
                     break
 
             if should_skip:
                 skip_count += 1
+                key = f"含{matched_keyword}"
+                skip_details[key] = skip_details.get(key, 0) + 1
                 continue
 
             filtered_codes.append(code)
@@ -192,6 +198,11 @@ def fetch_all_stocks(days=365):
     print(
         f"✅ 过滤完成：{len(codes)} → {len(filtered_codes)} 只（跳过 {skip_count} 只特殊股票）"
     )
+    print("📊 过滤详情:")
+    for skip_type, count in sorted(
+        skip_details.items(), key=lambda x: x[1], reverse=True
+    ):
+        print(f"   - {skip_type}: {count} 只")
     codes = filtered_codes
 
     # 获取已有数据
@@ -218,9 +229,31 @@ def fetch_all_stocks(days=365):
     total_inserted = 0
     success_count = 0
     error_count = 0
+    skip_existing_count = 0
+    skip_failed_count = 0
+    start_time = time.time()
+
+    print(f"\n🚀 开始下载，共 {len(codes)} 只股票...")
+    print("=" * 70)
 
     for i, code in enumerate(codes, 1):
-        print(f"\n[{i:4d}/{len(codes)}] {code}")
+        # 每 100 只股票显示进度统计
+        if i % 100 == 0:
+            elapsed = time.time() - start_time
+            rate = i / elapsed if elapsed > 0 else 0
+            eta = (len(codes) - i) / rate if rate > 0 else 0
+            print(f"\n{'='*70}")
+            print(f"📊 进度：{i}/{len(codes)} ({i/len(codes)*100:.1f}%)")
+            print(f"   已处理：{i} 只")
+            print(f"   成功：{success_count} 只 ({success_count/i*100:.1f}%)")
+            print(f"   跳过 (已有数据): {skip_existing_count} 只")
+            print(f"   跳过 (失败/无数据): {skip_failed_count} 只")
+            print(f"   新增记录：{total_inserted} 条")
+            print(f"   速率：{rate:.1f} 只/秒")
+            print(f"   预计剩余：{eta/60:.1f} 分钟")
+            print(f"{'='*70}\n")
+
+        print(f"[{i:4d}/{len(codes)}] {code}", end=" ")
 
         # 检查是否在失败列表中（只跳过 API 错误的股票）
         if code in failed_stocks:
@@ -239,8 +272,9 @@ def fetch_all_stocks(days=365):
         # 检查是否已有数据
         existing_count = col.count_documents({"code": code})
         if existing_count > 100:  # 如果已有较多数据，跳过
-            print(f"  ⏭️  已有 {existing_count} 条记录，跳过")
+            print(f"⏭️ 已有 {existing_count} 条，跳过")
             success_count += 1
+            skip_existing_count += 1
             continue
 
         # 获取日线数据（指数退避重试机制）
@@ -259,19 +293,26 @@ def fetch_all_stocks(days=365):
                     break
                 # 无数据时，指数退避：2s, 4s, 8s, 16s, 32s
                 delay = base_delay * (2**retry)
-                print(f"  ⏳ 无数据，等待 {delay}秒后重试...")
+                print(
+                    f"⏳ 无数据，等待{delay}秒 (重试{retry+1}/{max_retries})",
+                    flush=True,
+                )
                 time.sleep(delay)
             except Exception as e:
                 # 错误时，指数退避 + 随机抖动
                 delay = base_delay * (2**retry) + random.uniform(0, 1)
-                print(f"  ⚠️  重试 {retry+1}/{max_retries}: {e} (等待{delay:.1f}秒)")
+                error_msg = str(e)[:50]  # 限制错误信息长度
+                print(
+                    f"⚠️ 重试{retry+1}/{max_retries}: {error_msg} ({delay:.1f}秒)",
+                    flush=True,
+                )
                 time.sleep(delay)
                 api_error = True  # 标记为 API 错误
 
         if not records:
             if api_error:
                 # API 错误才加入失败列表
-                print(f"  ❌ API 错误（重试{max_retries}次），加入失败列表")
+                print(f"❌ API 错误，加入失败列表")
                 fail_col.update_one(
                     {"code": code},
                     {
@@ -284,6 +325,7 @@ def fetch_all_stocks(days=365):
                     },
                     upsert=True,
                 )
+                skip_failed_count += 1
             else:
                 # 无数据：记录无数据次数，连续 N 次后跳过
                 nodata_info = nodata_col.find_one({"code": code})
@@ -304,7 +346,8 @@ def fetch_all_stocks(days=365):
                         },
                         upsert=True,
                     )
-                    print(f"  ❌ 无数据（连续{nodata_count}次），加入跳过列表")
+                    print(f"❌ 无数据 (连续{nodata_count}次)，加入跳过列表")
+                    skip_failed_count += 1
                 else:
                     # 记录无数据次数，下次还尝试
                     nodata_col.update_one(
@@ -319,7 +362,7 @@ def fetch_all_stocks(days=365):
                         },
                         upsert=True,
                     )
-                    print(f"  ❌ 无数据（第{nodata_count}次），继续记录")
+                    print(f"❌ 无数据 (第{nodata_count}次/共 3 次)")
             error_count += 1
             continue
 
