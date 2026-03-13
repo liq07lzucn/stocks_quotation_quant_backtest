@@ -39,6 +39,28 @@ def connect_mongodb():
     return db
 
 
+def get_latest_trade_date(db, code):
+    """
+    获取某只股票在 MongoDB 中的最新交易日期
+
+    Args:
+        db: MongoDB 数据库
+        code: 股票代码
+
+    Returns:
+        str: 最新交易日期 (YYYY-MM-DD)，如果没有数据返回 None
+    """
+    col = db["stocks_table"]
+    result = col.find_one({"code": code}, sort=[("date", -1)], projection={"date": 1})
+    if result and "date" in result:
+        # 将 YYYYMMDD 转换为 YYYY-MM-DD
+        date_str = str(result["date"])
+        if len(date_str) == 8:
+            return f"{date_str[:4]}-{date_str[4:6]}-{date_str[6:]}"
+        return date_str
+    return None
+
+
 def fetch_daily_data(code, start_date, end_date):
     """获取单只股票的日线数据"""
     try:
@@ -249,6 +271,7 @@ def fetch_all_stocks(days=365):
     error_count = 0
     skip_existing_count = 0
     skip_failed_count = 0
+    incremental_count = 0  # 增量下载的股票数
     start_time = time.time()
 
     print(f"\n🚀 开始下载，共 {len(codes)} 只股票...")
@@ -266,6 +289,7 @@ def fetch_all_stocks(days=365):
             print(f"   成功：{success_count} 只 ({success_count/i*100:.1f}%)")
             print(f"   跳过 (已有数据): {skip_existing_count} 只")
             print(f"   跳过 (失败/无数据): {skip_failed_count} 只")
+            print(f"   增量更新：{incremental_count} 只")
             print(f"   新增记录：{total_inserted} 条")
             print(f"   速率：{rate:.1f} 只/秒")
             print(f"   预计剩余：{eta/60:.1f} 分钟")
@@ -279,21 +303,45 @@ def fetch_all_stocks(days=365):
             fail_reason = fail_info.get("reason", "") if fail_info else ""
 
             if fail_reason == "api_error":
-                print(f"  ⏭️  历史 API 失败股票，跳过")
+                print(f"⏭️ 历史 API 失败，跳过")
+                skip_failed_count += 1
                 continue
 
         # 检查是否在无数据列表中（跳过已确认无数据的股票）
         if code in nodata_stocks:
-            print(f"  ⏭️  历史无数据股票，跳过")
+            print(f"⏭️ 历史无数据，跳过")
+            skip_failed_count += 1
             continue
 
-        # 检查是否已有数据
-        existing_count = col.count_documents({"code": code})
-        if existing_count > 100:  # 如果已有较多数据，跳过
-            print(f"⏭️ 已有 {existing_count} 条，跳过")
-            success_count += 1
-            skip_existing_count += 1
-            continue
+        # 🎯 智能增量下载：查询该股票的最新日期
+        latest_date = get_latest_trade_date(db, code)
+        current_start_str = start_date_str  # 默认使用完整日期范围
+
+        if latest_date:
+            # 已有数据，计算需要下载的日期范围
+            latest_dt = datetime.strptime(latest_date, "%Y-%m-%d")
+            days_diff = (end_date - latest_dt).days
+
+            if days_diff <= 0:
+                # 数据已是最新，跳过
+                print(f"✅ 已是最新 ({latest_date})，跳过")
+                success_count += 1
+                skip_existing_count += 1
+                continue
+            elif days_diff <= 10:
+                # 只需下载少量数据，使用增量模式
+                incremental_start = latest_dt + timedelta(days=1)
+                incremental_start_str = incremental_start.strftime("%Y-%m-%d")
+                print(f"🔄 增量下载 ({incremental_start_str} ~ {end_date_str})", end=" ")
+                incremental_count += 1
+                # 更新下载日期范围
+                current_start_str = incremental_start_str
+            else:
+                # 缺失数据较多，重新下载完整数据
+                print(f"📥 下载缺失数据 ({days_diff}天)", end=" ")
+        else:
+            # 新股票，下载完整历史
+            print(f"🆕 新股票", end=" ")
 
         # 获取日线数据（指数退避重试机制）
         records = None
@@ -304,12 +352,12 @@ def fetch_all_stocks(days=365):
 
         for retry in range(max_retries):
             try:
-                records = fetch_daily_data(code, start_date_str, end_date_str)
+                records = fetch_daily_data(code, current_start_str, end_date_str)
                 if records:
                     if retry > 0:
-                        print(f"  ✅ 重试成功 (第{retry+1}次)")
+                        print(f"✅ 重试成功 (第{retry+1}次)")
                     break
-                # 无数据时，指数退避：2s, 4s, 8s, 16s, 32s
+                # 无数据时，指数退避：2s, 4s, 8s
                 delay = base_delay * (2**retry)
                 print(
                     f"⏳ 无数据，等待{delay}秒 (重试{retry+1}/{max_retries})",
@@ -442,6 +490,7 @@ def fetch_all_stocks(days=365):
     print(f"   成功：{success_count} 只")
     print(f"   失败：{error_count} 只")
     print(f"   新增：{total_inserted} 条记录")
+    print(f"   增量更新：{incremental_count} 只")
     print(f"   API 失败列表：{total_failed} 只股票（下次将跳过）")
     print(f"   无数据跳过列表：{total_nodata} 只股票（连续 3 次无数据）")
     print("=" * 70)
@@ -457,7 +506,15 @@ def fetch_all_stocks(days=365):
 
 
 if __name__ == "__main__":
-    days = int(sys.argv[1]) if len(sys.argv) > 1 else 365
-    print(f"\n⚠️  下载全市场数据需要较长时间（约 1-2 小时）")
-    print(f"   下载最近 {days} 天的数据\n")
-    fetch_all_stocks(days=days)
+    # 支持命令行参数
+    incremental_mode = "--incremental" in sys.argv or "-i" in sys.argv
+    
+    if incremental_mode:
+        print(f"\n🚀 智能增量下载模式")
+        print(f"   只下载缺失的数据，自动跳过已更新的股票\n")
+        fetch_all_stocks(days=10)  # 增量模式默认下载最近 10 天
+    else:
+        days = int(sys.argv[1]) if len(sys.argv) > 1 else 365
+        print(f"\n⚠️  下载全市场数据需要较长时间（约 1-2 小时）")
+        print(f"   下载最近 {days} 天的数据\n")
+        fetch_all_stocks(days=days)
