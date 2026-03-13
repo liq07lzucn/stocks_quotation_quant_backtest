@@ -154,7 +154,8 @@ def fetch_all_stocks(days=365):
     # 过滤特殊股票（ST、*ST、退市股、指数、ETF、基金等）
     print("\n📋 过滤特殊股票...")
     filtered_codes = []
-    # 过滤非股票数据：ETF、基金、指数、退市股、ST 股等
+    # 只保留 A 股代码 (60/00/30 开头)
+    # 过滤掉：指数 (399/000)、基金/ETF (50/15/16)、ST 股等
     skip_keywords = ["退", "指数", "ETF", "基金", "LOF", "ST"]
 
     # 获取股票名称
@@ -173,6 +174,23 @@ def fetch_all_stocks(days=365):
             if list_status != "L":
                 skip_count += 1
                 skip_details["退市股"] = skip_details.get("退市股", 0) + 1
+                continue
+
+            # 只保留 A 股代码 (60/00/30 开头)
+            if not (
+                code.startswith("60") or code.startswith("00") or code.startswith("30")
+            ):
+                skip_count += 1
+                if code.startswith("399") or code.startswith("000"):
+                    skip_details["指数"] = skip_details.get("指数", 0) + 1
+                elif (
+                    code.startswith("50")
+                    or code.startswith("15")
+                    or code.startswith("16")
+                ):
+                    skip_details["基金/ETF"] = skip_details.get("基金/ETF", 0) + 1
+                else:
+                    skip_details["其他"] = skip_details.get("其他", 0) + 1
                 continue
 
             # 检查是否包含跳过关键词
