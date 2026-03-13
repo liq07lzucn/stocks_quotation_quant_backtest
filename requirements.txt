@@ -15,7 +15,7 @@ flasgger>=0.9.7
 baostock>=0.8.9
 tushare>=1.2.89
 akshare>=1.12.0
-easyquotation>=3.1.0
+easyquotation>=0.7.7
 
 # 数据处理
 pandas>=2.0.0
