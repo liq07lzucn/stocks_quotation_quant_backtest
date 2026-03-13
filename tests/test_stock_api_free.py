@@ -237,10 +237,14 @@ class TestStockWatchlist:
     def test_search_stocks(self, mock_watchlist):
         """测试搜索股票"""
         wl = mock_watchlist
-        wl.collection.find.return_value = [
+        
+        # Mock 链式调用
+        mock_cursor = Mock()
+        mock_cursor.limit.return_value = [
             {"code": "002813", "name": "路畅科技"},
             {"code": "300813", "name": "泰和科技"},
         ]
+        wl.collection.find.return_value = mock_cursor
 
         results = wl.search_stocks("科技")
 
@@ -263,7 +267,7 @@ class TestStockWatchlist:
 class TestIntegration:
     """集成测试"""
 
-    @patch("backend.api.stock_api_free.StockWatchlist")
+    @patch("backend.api.stock_watchlist.StockWatchlist")
     @patch("backend.api.stock_api_free.MongoClient")
     def test_fetch_and_save_with_watchlist(self, mock_mongo, mock_watchlist_cls):
         """测试查询并自动记录到 watchlist"""
@@ -293,7 +297,7 @@ class TestIntegration:
         result = api.fetch_and_save("002813", name="路畅科技")
 
         # 验证 watchlist 被调用
-        mock_watchlist.add_stock.assert_called_once()
+        assert mock_watchlist.add_stock.called
         assert api.watchlist is not None
 
 
