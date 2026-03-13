@@ -87,6 +87,7 @@ def fetch_etf_daily_data(etf_code, start_date, end_date):
             end_date=end_date,
             frequency="d",
             adjustflag="3",  # 不复权
+            fields="date,open,high,low,close,preclose,change,pctchg,volume,amount,turn",
         )
 
         records = []
@@ -104,7 +105,7 @@ def fetch_etf_daily_data(etf_code, start_date, end_date):
                     pctchg,
                     volume,
                     amount,
-                    turnoverrate,
+                    turnover,
                 ) = row[:11]
 
                 # 跳过停牌日（close 为空）
@@ -124,7 +125,7 @@ def fetch_etf_daily_data(etf_code, start_date, end_date):
                     "pctchg": float(pctchg) if pctchg else 0,
                     "volume": float(volume) if volume else 0,
                     "amount": float(amount) if amount else 0,
-                    "turnoverrate": float(turnoverrate) if turnoverrate else 0,
+                    "turnover": float(turnover) if turnover else 0,
                     "_created_at": datetime.now(),
                 }
                 records.append(record)
