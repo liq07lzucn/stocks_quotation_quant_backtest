@@ -279,7 +279,7 @@ def fetch_all_stocks(days=365):
 
         # 获取日线数据（指数退避重试机制）
         records = None
-        max_retries = 5
+        max_retries = 3  # 最多重试 3 次
         base_delay = 2  # 基础延时 2 秒
 
         api_error = False
