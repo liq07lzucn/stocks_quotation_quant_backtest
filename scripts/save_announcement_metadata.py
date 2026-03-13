@@ -55,7 +55,7 @@ def extract_announcement_info_from_url(url):
     从巨潮网公告链接中提取参数
 
     链接格式:
-    http://www.cninfo.com.cn/new/disclosure/detail?stockCode=000001&announcementId=123456&orgId=999&announcementTime=2024-03-15
+    http://www.cninfo.com.cn/new/disclosure/detail?stockCode=000001&announcementId=xxx&orgId=xxx&announcementTime=2024-03-15
 
     返回:
         dict: {announcementId, orgId, stockCode, announcementTime}
