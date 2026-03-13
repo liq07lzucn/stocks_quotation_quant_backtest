@@ -154,9 +154,8 @@ def fetch_all_stocks(days=365):
     # 过滤特殊股票（ST、*ST、退市股、指数、ETF、基金等）
     print("\n📋 过滤特殊股票...")
     filtered_codes = []
-    # 过滤非股票数据：ETF、基金、指数、退市股等
-    # 保留：ST 股、*ST 股（这些是正常股票）
-    skip_keywords = ["退", "指数", "ETF", "基金", "LOF"]
+    # 过滤非股票数据：ETF、基金、指数、退市股、ST 股等
+    skip_keywords = ["退", "指数", "ETF", "基金", "LOF", "ST"]
 
     # 获取股票名称
     co_col = db["co_stocks"]
