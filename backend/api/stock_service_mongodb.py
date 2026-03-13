@@ -14,19 +14,49 @@ MONGO_USERNAME = "mongo_ptdYMX"
 MONGO_PASSWORD = "mongo_ps83jE"
 MONGO_DATABASE = "db_stocks"
 
-# MongoDB 连接
+# MongoDB 连接配置
+MONGO_URI = f"mongodb://{MONGO_USERNAME}:{MONGO_PASSWORD}@{MONGO_HOST}:{MONGO_PORT}/"
+MONGO_TIMEOUT = 10000  # 10 秒超时
+MONGO_POOL_SIZE = 50   # 连接池大小
+
+# MongoDB 连接（单例模式）
 _client = None
 _db = None
 
 
 def get_db():
-    """获取 MongoDB 数据库连接（单例模式）"""
+    """获取 MongoDB 数据库连接（单例模式 + 连接池）"""
     global _client, _db
     if _client is None:
-        uri = f"mongodb://{MONGO_USERNAME}:{MONGO_PASSWORD}@{MONGO_HOST}:{MONGO_PORT}/"
-        _client = MongoClient(uri, serverSelectionTimeoutMS=5000)
+        _client = MongoClient(
+            MONGO_URI,
+            serverSelectionTimeoutMS=MONGO_TIMEOUT,
+            socketTimeoutMS=MONGO_TIMEOUT,
+            connectTimeoutMS=MONGO_TIMEOUT,
+            maxPoolSize=MONGO_POOL_SIZE,
+            retryWrites=True,
+            retryReads=True
+        )
         _db = _client[MONGO_DATABASE]
+        
+        # 预连接测试
+        try:
+            _db.command('ping')
+            print("✅ MongoDB 连接成功")
+        except Exception as e:
+            print(f"❌ MongoDB 连接失败：{e}")
+            raise
     return _db
+
+
+def test_mongodb_connection():
+    """测试 MongoDB 连接"""
+    try:
+        db = get_db()
+        result = db.command('ping')
+        return True, "connected"
+    except Exception as e:
+        return False, str(e)
 
 
 def normalize_stock_data(doc: Dict) -> Dict:
