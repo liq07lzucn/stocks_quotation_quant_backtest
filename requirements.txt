@@ -1,12 +1,34 @@
-easyquotation
-pymysql
-baostock
-pyecharts
-tushare
-akshare
-pymongo
-dotenv
-flask
-flask-cors
-tinydb
-python-dotenv
+# 股票量化交易系统依赖
+# 最后更新：2026-03-13
+
+# 数据库
+pymongo>=4.16.0
+tinydb>=4.8.0
+python-dotenv>=1.2.2
+
+# Web 框架
+flask>=3.0.0
+flask-cors>=4.0.0
+flasgger>=0.9.7
+
+# 数据源
+baostock>=0.8.9
+tushare>=1.2.89
+akshare>=1.12.0
+easyquotation>=3.1.0
+
+# 数据处理
+pandas>=2.0.0
+numpy>=1.24.0
+
+# 可视化
+pyecharts>=2.0.0
+matplotlib>=3.7.0
+
+# 数据库驱动
+pymysql>=1.1.0
+
+# 工具
+lxml>=5.0.0
+beautifulsoup4>=4.12.0
+requests>=2.31.0
