@@ -46,32 +46,31 @@ def get_etf_list():
     返回:
         list: ETF 代码列表
     """
-    # 查询 ETF 基本信息
-    rs = bs.query_etf_info(day=datetime.now().strftime("%Y-%m-%d"))
-    etf_codes = []
+    # 常见 ETF 代码列表（手动维护）
+    # 上交所 ETF: 51xxxx, 50xxxx
+    # 深交所 ETF: 15xxxx, 16xxxx
+    etf_codes = [
+        # 宽基 ETF
+        "sh.510300",  # 沪深 300ETF
+        "sh.510500",  # 中证 500ETF
+        "sh.510050",  # 上证 50ETF
+        "sz.159915",  # 创业板 ETF
+        "sh.510880",  # 红利 ETF
+        "sh.512010",  # 医药 ETF
+        "sh.512880",  # 证券 ETF
+        "sh.512660",  # 军工 ETF
+        "sh.515030",  # 新能源车 ETF
+        "sh.515790",  # 光伏 ETF
+        # 更多 ETF 可以继续添加...
+    ]
 
-    if rs.error_code == "0":
-        while rs.next():
-            row = rs.get_row_data()
-            if row:
-                code = row[0]  # ETF 代码
-                # 转换为 Baostock 格式 (sh.510300)
-                if code.startswith("5") or code.startswith("1"):
-                    if code.startswith("51") or code.startswith("50"):
-                        bs_code = f"sh.{code}"
-                    else:
-                        bs_code = f"sz.{code}"
-                    etf_codes.append(bs_code)
-        print(f"✅ 获取到 {len(etf_codes)} 只 ETF 基金")
-    else:
-        print(f"❌ 获取 ETF 列表失败：{rs.error_msg}")
-
+    print(f"✅ 获取到 {len(etf_codes)} 只 ETF 基金")
     return etf_codes
 
 
 def fetch_etf_daily_data(etf_code, start_date, end_date):
     """
-    获取 ETF 日线数据
+    获取 ETF 日线数据（使用通用 K 线接口）
 
     Args:
         etf_code: ETF 代码（带市场前缀）
@@ -82,7 +81,7 @@ def fetch_etf_daily_data(etf_code, start_date, end_date):
         list: 日线数据列表
     """
     try:
-        rs = bs.query_etf_k_data(
+        rs = bs.query_history_k_data_plus(
             etf_code,
             start_date=start_date,
             end_date=end_date,
