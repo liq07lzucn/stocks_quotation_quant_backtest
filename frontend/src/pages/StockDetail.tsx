@@ -106,7 +106,7 @@ interface CandlestickProps {
 }
 
 function Candlestick(props: CandlestickProps) {
-  const { x, width, height, payload, minPrice, priceRange } = props;
+  const { x, y, width, height, payload, minPrice, maxPrice } = props;
   if (!payload || height <= 0) {
     return <g />;
   }
@@ -121,27 +121,26 @@ function Candlestick(props: CandlestickProps) {
   const color = isUp ? "#ff4d4d" : "#00d4aa";
 
   // Bar 组件的 y 和 height 含义：
-  // - y: close 价格对应的 Y 坐标
+  // - y: close 价格对应的 Y 坐标（Recharts 已经计算好）
   // - height: 从 baseline（Y 轴最小值）到 close 的距离
   // - baseline = y + height（对应 Y 轴最小值，即 minPrice）
 
-  // 计算每个价格的 Y 坐标
-  // 使用全局价格范围，确保与均线对齐
-  const getY = (price: number) => {
-    // 将价格映射到 [0, height] 范围
-    // minPrice 对应 y=height（最下面）
-    // maxPrice 对应 y=0（最上面）
-    return height - ((price - minPrice) / priceRange) * height;
-  };
+  // 关键：使用 Bar 传递的 y 和 height 来计算其他价格的位置
+  const priceRange = maxPrice - minPrice || 1;
 
-  const highY = getY(high); // 最高价 Y（最上面，值最小）
-  const lowY = getY(low); // 最低价 Y（最下面，值最大）
-  const openY = getY(open); // 开盘价 Y
-  const closeY = getY(close); // 收盘价 Y
+  // 计算每个价格相对于 close 的像素偏移
+  // 价格变化 1 对应的像素变化 = height / priceRange
+  const pixelPerPrice = height / priceRange;
+
+  // 计算 open/high/low 的 Y 坐标
+  // 价格越高，Y 值越小（Recharts Y 轴从上到下递增）
+  const openY = y - (open - close) * pixelPerPrice;
+  const highY = y - (high - close) * pixelPerPrice;
+  const lowY = y - (low - close) * pixelPerPrice;
 
   // 实体部分：开盘价和收盘价之间
-  const bodyTop = Math.min(openY, closeY);
-  const bodyBottom = Math.max(openY, closeY);
+  const bodyTop = Math.min(y, openY);
+  const bodyBottom = Math.max(y, openY);
   const bodyHeight = Math.max(bodyBottom - bodyTop, 1);
 
   return (
@@ -149,7 +148,7 @@ function Candlestick(props: CandlestickProps) {
       {/* 上影线：从实体顶部到最高价 */}
       <line
         x1={centerX}
-        y1={highY}
+        y1={Math.min(highY, bodyTop)}
         x2={centerX}
         y2={bodyTop}
         stroke={color}
@@ -158,7 +157,7 @@ function Candlestick(props: CandlestickProps) {
       {/* 下影线：从实体底部到最低价 */}
       <line
         x1={centerX}
-        y1={lowY}
+        y1={Math.max(lowY, bodyBottom)}
         x2={centerX}
         y2={bodyBottom}
         stroke={color}
