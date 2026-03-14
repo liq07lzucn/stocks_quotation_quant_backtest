@@ -3,7 +3,7 @@ import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { Search, ArrowLeft, RefreshCw, Activity } from "lucide-react";
 import {
   ComposedChart,
-  Scatter,
+  Bar,
   XAxis,
   YAxis,
   Tooltip,
@@ -120,10 +120,17 @@ function Candlestick(props: CandlestickProps) {
   const centerX = x + width / 2;
   const color = isUp ? "#ff4d4d" : "#00d4aa";
 
-  // Recharts Y 轴：价格越高 Y 值越小
+  // Bar 组件的 y 和 height 含义：
+  // - y: close 价格对应的 Y 坐标
+  // - height: 从 baseline（Y 轴最小值）到 close 的距离
+  // - baseline = y + height（对应 Y 轴最小值，即 minPrice）
+
+  // 计算每个价格的 Y 坐标
+  // 使用全局价格范围，确保与均线对齐
   const getY = (price: number) => {
     // 将价格映射到 [0, height] 范围
-    // 最高价对应 y=0，最低价对应 y=height
+    // minPrice 对应 y=height（最下面）
+    // maxPrice 对应 y=0（最上面）
     return height - ((price - minPrice) / priceRange) * height;
   };
 
@@ -544,7 +551,6 @@ export function StockDetail() {
           <ComposedChart
             data={chartData}
             margin={{ top: 20, right: 30, left: 20, bottom: 20 }}
-            barCategoryGap="20%"
           >
             <XAxis
               dataKey="date"
@@ -558,13 +564,14 @@ export function StockDetail() {
               stroke="#8b8b9a"
               tick={{ fontSize: 12 }}
               tickLine={false}
-              domain={["auto", "auto"]}
+              domain={[minPrice, maxPrice]}
             />
             <Tooltip content={<CustomTooltip />} />
 
-            <Scatter
+            <Bar
               yAxisId="price"
-              data={chartData}
+              dataKey="close"
+              barSize={8}
               shape={(props: any) => (
                 <Candlestick
                   {...props}
@@ -573,7 +580,6 @@ export function StockDetail() {
                   priceRange={priceRange}
                 />
               )}
-              dataKey="close"
             />
             <Line
               yAxisId="price"
