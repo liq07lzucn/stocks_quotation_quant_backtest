@@ -1,0 +1,57 @@
+version: "3.8"
+
+services:
+  # 后端 API 服务 - Python Flask
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: stock_backend
+    restart: unless-stopped
+    environment:
+      - MONGO_HOST=host.docker.internal
+      - MONGO_PORT=27017
+      - MONGO_USER=${MONGO_USER:-mongo_ptdYMX}
+      - MONGO_PASS=${MONGO_PASS:-mongo_ps83jE}
+      - MONGO_DB=${MONGO_DB:-db_stocks}
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app/backend
+      - ./scripts:/app/scripts
+      - ./config:/app/config
+      - ./logs:/app/logs
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - stock_network
+    command: python backend/api/app.py
+
+  # 前端服务 - React + Vite
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: ../Dockerfile.frontend
+    container_name: stock_frontend
+    restart: unless-stopped
+    environment:
+      - VITE_API_URL=http://localhost:8000
+      - NODE_ENV=development
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
+      - ./frontend/index.html:/app/index.html
+    depends_on:
+      - backend
+    networks:
+      - stock_network
+    command: npm run dev -- --host 0.0.0.0
+
+networks:
+  stock_network:
+    driver: bridge

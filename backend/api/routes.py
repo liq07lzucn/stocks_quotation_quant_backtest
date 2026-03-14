@@ -26,6 +26,7 @@ from backend.api.database_mongodb import (
 
 # 使用 MongoDB 股票服务
 from backend.api.stock_service_mongodb import StockServiceMongoDB as stock_service
+from backend.api.stock_service_persistent import get_cache_info, clear_cache
 
 api = Blueprint("api", __name__)
 

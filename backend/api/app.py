@@ -14,7 +14,6 @@ from flask_cors import CORS
 from flasgger import Swagger
 
 from backend.api.routes import api
-from backend.api.stock_service_persistent import preload_stock_list
 
 
 def create_app():
@@ -60,8 +59,9 @@ def create_app():
 
     Swagger(app, config=swagger_config, template_file=None)
 
-    # Pre-load stock list in background (takes ~60s but doesn't block server start)
-    threading.Thread(target=preload_stock_list, daemon=True).start()
+    # No pre-loading - stock list loaded on demand (lazy loading)
+    print("✓ Stock list will be loaded on-demand (lazy loading)")
+    print("✓ Background updates will run asynchronously")
 
     return app
 

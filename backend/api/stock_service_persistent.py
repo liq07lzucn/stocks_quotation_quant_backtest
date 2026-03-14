@@ -70,14 +70,8 @@ def get_cache_info() -> Dict:
     }
 
 
-def preload_stock_list():
-    """预加载股票列表（在服务器启动时调用）"""
-    print("Pre-loading stock list from AkShare (this may take ~60 seconds)...")
-    try:
-        stock_service.get_all_stocks()
-        print("Stock list pre-loaded successfully!")
-    except Exception as e:
-        print(f"Failed to pre-load stock list: {e}")
+# Removed preload_stock_list - use lazy loading instead
+# Stock data is loaded on-demand and cached
 
 
 class StockDataService:

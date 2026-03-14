@@ -9,6 +9,7 @@ from typing import List
 from typing import Optional
 
 from pymongo import MongoClient
+
 # MongoDB 连接配置
 
 MONGO_HOST = os.environ.get("MONGO_HOST", "localhost")
@@ -197,6 +198,128 @@ class StockServiceMongoDB:
 
         except Exception as e:
             print(f"Error fetching kline data for {symbol}: {e}")
+            return []
+
+    @staticmethod
+    def get_realtime_quote(symbol: str) -> Optional[Dict]:
+        """
+        获取实时行情
+
+        Args:
+            symbol: 股票代码
+
+        Returns:
+            实时行情数据
+        """
+        try:
+            db = get_db()
+            col = db["stocks_table"]
+
+            # 查询最新数据
+            latest = col.find_one({"code": symbol}, sort=[("date", -1)])
+
+            if not latest:
+                return None
+
+            return normalize_stock_data(latest)
+
+        except Exception as e:
+            print(f"Error fetching realtime quote for {symbol}: {e}")
+            return None
+
+    @staticmethod
+    def get_all_stocks() -> List[Dict]:
+        """
+        获取所有 A 股列表
+
+        Returns:
+            所有股票列表
+        """
+        try:
+            db = get_db()
+            col = db["co_stocks"]
+
+            # 查询所有股票，去重
+            pipeline = [
+                {
+                    "$group": {
+                        "_id": "$code",
+                        "code": {"$first": "$code"},
+                        "name": {"$first": "$name"},
+                    }
+                },
+                {"$sort": {"code": 1}},
+            ]
+
+            results = list(col.aggregate(pipeline))
+
+            return [
+                {
+                    "code": doc.get("code", ""),
+                    "name": doc.get("name", ""),
+                    "code_location": (
+                        "sh" if doc.get("code", "").startswith("6") else "sz"
+                    ),
+                }
+                for doc in results
+            ]
+
+        except Exception as e:
+            print(f"Error fetching all stocks: {e}")
+            return []
+
+    @staticmethod
+    def search_stocks(keyword: str) -> List[Dict]:
+        """
+        搜索股票（支持代码和名称）
+
+        Args:
+            keyword: 搜索关键词（代码或名称）
+
+        Returns:
+            搜索结果列表
+        """
+        try:
+            db = get_db()
+            col = db["co_stocks"]
+
+            # 搜索代码或名称
+            search_query = {
+                "$or": [
+                    {"code": {"$regex": f"^{keyword}", "$options": "i"}},
+                    {"name": {"$regex": keyword, "$options": "i"}},
+                ]
+            }
+
+            # 查询最多 20 条，去重
+            pipeline = [
+                {"$match": search_query},
+                {
+                    "$group": {
+                        "_id": "$code",
+                        "code": {"$first": "$code"},
+                        "name": {"$first": "$name"},
+                    }
+                },
+                {"$sort": {"code": 1}},
+                {"$limit": 20},
+            ]
+
+            results = list(col.aggregate(pipeline))
+
+            return [
+                {
+                    "code": doc.get("code", ""),
+                    "name": doc.get("name", ""),
+                    "code_location": (
+                        "sh" if doc.get("code", "").startswith("6") else "sz"
+                    ),
+                }
+                for doc in results
+            ]
+
+        except Exception as e:
+            print(f"Error searching stocks: {e}")
             return []
 
 
