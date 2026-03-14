@@ -11,6 +11,12 @@ RUN apt-get update && apt-get install -y \
 # 复制依赖文件
 COPY requirements.txt .
 
+# 配置 PyPI 镜像加速（清华源）
+RUN pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple
+
+# 升级 pip
+RUN pip install --upgrade pip
+
 # 安装 Python 依赖
 RUN pip install --no-cache-dir -r requirements.txt
 
