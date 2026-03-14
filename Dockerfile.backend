@@ -25,11 +25,14 @@ COPY requirements.txt .
 
 # 分层安装依赖（从轻到重）
 
-# 第 1 层：轻量级纯 Python 包
+# 第 1 层：轻量级纯 Python 包 + FastAPI
 RUN pip install --no-cache-dir --quiet \
     pymongo \
     tinydb \
     python-dotenv \
+    fastapi \
+    uvicorn[standard] \
+    python-multipart \
     flask \
     flask-cors \
     flasgger \
