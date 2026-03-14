@@ -109,25 +109,16 @@ function Candlestick(props: any) {
   const centerX = x + width / 2;
   const color = isUp ? "#ff4d4d" : "#00d4aa";
 
-  // Recharts Y 轴是从上到下递增的（价格越高 Y 值越小）
-  // y 是 close 值对应的位置
-  // height 是从 baseline（Y 轴最小值）到 close 的距离
-  // baseline = y + height（对应 Y 轴的最小值）
-
-  const baseline = y + height;
-
-  // 计算价格范围（假设 baseline 对应最低价，y 对应 close 价）
-  // 我们需要根据 high 和 low 来计算每个价格的 Y 坐标
-  const priceRange = high - low || 1;
-
-  // 计算每个价格相对于 [low, high] 范围的位置
-  // Y 坐标 = baseline - (价格 - low) / priceRange * height
+  // 使用全局的 minPrice 和 maxPrice 来计算 Y 坐标
+  // Recharts Y 轴：价格越高 Y 值越小
   const getY = (price: number) => {
-    return baseline - ((price - low) / priceRange) * height;
+    // 将价格映射到 [0, height] 范围
+    // 最高价对应 y=0，最低价对应 y=height
+    return height - ((price - minPrice) / priceRange) * height;
   };
 
-  const highY = getY(high); // 最高价 Y（最上面）
-  const lowY = getY(low); // 最低价 Y（最下面）
+  const highY = getY(high); // 最高价 Y（最上面，值最小）
+  const lowY = getY(low); // 最低价 Y（最下面，值最大）
   const openY = getY(open); // 开盘价 Y
   const closeY = getY(close); // 收盘价 Y
 
@@ -192,6 +183,12 @@ export function StockDetail() {
   const [error, setError] = useState("");
 
   const currentSymbol = symbol || "000001";
+
+  // 计算 Y 轴的价格范围（用于 K 线图绘制）
+  const prices = klineData.flatMap((k) => [k.high_price, k.low_price]);
+  const minPrice = Math.min(...prices, 0);
+  const maxPrice = Math.max(...prices, 1);
+  const priceRange = maxPrice - minPrice || 1;
 
   // 加载股票数据
   const loadStockData = useCallback(async () => {
