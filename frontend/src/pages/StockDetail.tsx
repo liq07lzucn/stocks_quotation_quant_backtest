@@ -96,7 +96,7 @@ interface StockInfo {
 // 自定义蜡烛图形状 - 包含实体和上下影线
 function Candlestick(props: any) {
   const { x, y, width, height, payload } = props;
-  if (!payload) {
+  if (!payload || height <= 0) {
     return <g />;
   }
 
@@ -109,36 +109,47 @@ function Candlestick(props: any) {
   const centerX = x + width / 2;
   const color = isUp ? "#ff4d4d" : "#00d4aa";
 
-  // Recharts Bar height 是从 baseline 到 value
-  // 需要用 payload 中的价格来计算正确的影线位置
+  // Recharts Bar 的 height 是从 baseline 到 value 的距离
+  // baseline 在 y + height 位置
   const baseline = y + height;
 
-  // 从 bar 高度反推价格比例
-  const maxPrice = Math.max(open, close, high);
-  const minPrice = Math.min(open, close, low);
-  const priceRange = maxPrice - minPrice || 1;
+  // 计算实体顶部和高度
+  const bodyTop = y;
+  const bodyHeight = Math.max(height * 0.7, 2);
 
-  // 计算影线位置
-  const highY = baseline - ((high - minPrice) / priceRange) * height;
-  const lowY = baseline - ((low - minPrice) / priceRange) * height;
-  const openY = baseline - ((open - minPrice) / priceRange) * height;
-  const closeY = baseline - ((close - minPrice) / priceRange) * height;
+  // 计算影线
+  const upperWickLength = Math.max(height * 0.15, 2);
+  const lowerWickLength = Math.max(height * 0.15, 2);
+
+  const upperWickY = bodyTop - upperWickLength;
+  const lowerWickY = bodyTop + bodyHeight;
 
   return (
     <g>
+      {/* 上影线 */}
       <line
         x1={centerX}
-        y1={highY}
+        y1={upperWickY}
         x2={centerX}
-        y2={lowY}
+        y2={bodyTop}
         stroke={color}
         strokeWidth={1}
       />
+      {/* 下影线 */}
+      <line
+        x1={centerX}
+        y1={lowerWickY}
+        x2={centerX}
+        y2={lowerWickY + lowerWickLength}
+        stroke={color}
+        strokeWidth={1}
+      />
+      {/* 实体 */}
       <rect
         x={x + 1}
-        y={Math.min(openY, closeY)}
+        y={bodyTop}
         width={barWidth}
-        height={Math.max(Math.abs(closeY - openY), 1)}
+        height={bodyHeight}
         fill={color}
       />
     </g>
