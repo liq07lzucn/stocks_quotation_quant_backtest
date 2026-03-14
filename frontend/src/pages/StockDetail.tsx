@@ -109,29 +109,31 @@ function Candlestick(props: any) {
   const centerX = x + width / 2;
   const color = isUp ? "#ff4d4d" : "#00d4aa";
 
-  // Recharts Bar 的 y 和 height 是基于 close 值的
-  // y 是柱子顶部（close 值对应的位置）
-  // height 是从 baseline 到 close 的距离
-  // baseline = y + height
+  // Recharts Y 轴是从上到下递增的（价格越高 Y 值越小）
+  // y 是 close 值对应的位置
+  // height 是从 baseline（Y 轴最小值）到 close 的距离
+  // baseline = y + height（对应 Y 轴的最小值）
 
-  // 计算实体：open 到 close
-  // 由于 Recharts 的 Bar 高度是基于 close 的，我们需要计算 open 相对于 close 的位置
-  const priceRange = height; // height 代表整个可见价格范围
+  const baseline = y + height;
 
-  // 计算 open 相对于 close 的位置
-  const openToCloseDiff = open - close;
-  const openY = y + (openToCloseDiff / close) * height;
+  // 计算价格范围（假设 baseline 对应最低价，y 对应 close 价）
+  // 我们需要根据 high 和 low 来计算每个价格的 Y 坐标
+  const priceRange = high - low || 1;
 
-  // 计算 high 和 low 相对于 close 的位置
-  const highToCloseDiff = high - close;
-  const lowToCloseDiff = low - close;
+  // 计算每个价格相对于 [low, high] 范围的位置
+  // Y 坐标 = baseline - (价格 - low) / priceRange * height
+  const getY = (price: number) => {
+    return baseline - ((price - low) / priceRange) * height;
+  };
 
-  const highY = y - (highToCloseDiff / close) * height;
-  const lowY = y + (lowToCloseDiff / close) * height;
+  const highY = getY(high); // 最高价 Y（最上面）
+  const lowY = getY(low); // 最低价 Y（最下面）
+  const openY = getY(open); // 开盘价 Y
+  const closeY = getY(close); // 收盘价 Y
 
-  // 实体部分
-  const bodyTop = Math.min(y, openY);
-  const bodyBottom = Math.max(y, openY);
+  // 实体部分：开盘价和收盘价之间
+  const bodyTop = Math.min(openY, closeY);
+  const bodyBottom = Math.max(openY, closeY);
   const bodyHeight = Math.max(bodyBottom - bodyTop, 1);
 
   return (
@@ -139,7 +141,7 @@ function Candlestick(props: any) {
       {/* 上影线：从实体顶部到最高价 */}
       <line
         x1={centerX}
-        y1={Math.min(highY, bodyTop)}
+        y1={highY}
         x2={centerX}
         y2={bodyTop}
         stroke={color}
@@ -148,7 +150,7 @@ function Candlestick(props: any) {
       {/* 下影线：从实体底部到最低价 */}
       <line
         x1={centerX}
-        y1={Math.max(lowY, bodyBottom)}
+        y1={lowY}
         x2={centerX}
         y2={bodyBottom}
         stroke={color}
