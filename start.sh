@@ -71,9 +71,14 @@ else
   exit 1
 fi
 
-# 启动服务
+# 检查 Docker 权限并启动
 echo "🚀 启动服务..."
-$COMPOSE_CMD -f "$COMPOSE_FILE" up -d
+if docker ps &> /dev/null; then
+  $COMPOSE_CMD -f "$COMPOSE_FILE" up -d
+else
+  echo "⚠️  需要 sudo 权限..."
+  sudo $COMPOSE_CMD -f "$COMPOSE_FILE" up -d
+fi
 
 echo ""
 echo "✅ 启动完成！"
@@ -88,5 +93,5 @@ else
   echo "   MongoDB: localhost:27017 (宿主机)"
 fi
 echo ""
-echo "📋 查看日志：$COMPOSE_CMD -f $COMPOSE_FILE logs -f"
+echo "📋 查看日志：sudo $COMPOSE_CMD -f $COMPOSE_FILE logs -f"
 echo "🛑 停止服务：./stop.sh"
