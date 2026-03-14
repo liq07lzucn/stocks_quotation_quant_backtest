@@ -262,9 +262,12 @@ export function StockDetail() {
         const data = await res.json();
         setSearchResults(data.results || []);
         setShowSearch(true);
+      } else {
+        console.warn("搜索失败:", res.status);
       }
     } catch (err) {
-      console.error("Search error:", err);
+      console.error("搜索错误:", err);
+      // 搜索失败不影响主功能，不显示错误提示
     }
   };
 
