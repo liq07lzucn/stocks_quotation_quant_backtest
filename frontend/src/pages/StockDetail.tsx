@@ -544,6 +544,7 @@ export function StockDetail() {
           <ComposedChart
             data={chartData}
             margin={{ top: 20, right: 30, left: 20, bottom: 20 }}
+            barCategoryGap="20%"
           >
             <XAxis
               dataKey="date"
