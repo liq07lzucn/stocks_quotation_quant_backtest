@@ -185,9 +185,13 @@ export function StockDetail() {
   const currentSymbol = symbol || "000001";
 
   // 计算 Y 轴的价格范围（用于 K 线图绘制）
-  const prices = klineData.flatMap((k) => [k.high_price, k.low_price]);
-  const minPrice = Math.min(...prices, 0);
-  const maxPrice = Math.max(...prices, 1);
+  // 只在有数据时计算，否则使用默认值
+  const prices =
+    klineData.length > 0
+      ? klineData.flatMap((k) => [k.high_price, k.low_price])
+      : [0, 1];
+  const minPrice = Math.min(...prices);
+  const maxPrice = Math.max(...prices);
   const priceRange = maxPrice - minPrice || 1;
 
   // 加载股票数据
