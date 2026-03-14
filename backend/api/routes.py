@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 
 from flask import Blueprint, jsonify, request
 from datetime import datetime
+
 # 使用 MongoDB 适配层（兼容原有接口）
 from backend.api.database_mongodb import (
     stocks_table,
@@ -22,6 +23,7 @@ from backend.api.database_mongodb import (
     BacktestResult,
     Setting,
 )
+
 # 使用 MongoDB 股票服务
 from backend.api.stock_service_mongodb import StockServiceMongoDB as stock_service
 
@@ -32,7 +34,31 @@ api = Blueprint("api", __name__)
 
 @api.route("/api/dashboard/stats", methods=["GET"])
 def get_dashboard_stats():
-    """Get dashboard statistics."""
+    """获取看板统计数据
+    ---
+    tags:
+      - Dashboard
+    summary: 获取看板统计
+    description: 返回大盘指数、策略信号、监控股票等统计数据
+    responses:
+      200:
+        description: 看板统计数据
+        schema:
+          type: object
+          properties:
+            marketIndex:
+              type: number
+              description: 大盘指数
+            indexChange:
+              type: number
+              description: 指数涨跌幅
+            signalCount:
+              type: integer
+              description: 策略信号数量
+            stockCount:
+              type: integer
+              description: 监控股票数量
+    """
     stock_count = len(stocks_table)
     signal_count = len(signals_table)
 
@@ -62,7 +88,27 @@ def get_dashboard_stats():
 
 @api.route("/api/dashboard/market", methods=["GET"])
 def get_market_data():
-    """Get market overview data (mock for now)."""
+    """获取大盘数据
+    ---
+    tags:
+      - Dashboard
+    summary: 获取大盘走势
+    description: 返回大盘指数和走势图表数据
+    responses:
+      200:
+        description: 大盘数据
+        schema:
+          type: object
+          properties:
+            index:
+              type: number
+            change:
+              type: number
+            chartData:
+              type: array
+              items:
+                type: object
+    """
     # In production, this would fetch real market data
     return jsonify(
         {
@@ -87,10 +133,30 @@ def get_market_data():
 
 @api.route("/api/dashboard/signals", methods=["GET"])
 def get_signals():
-    """Get recent trading signals."""
+    """获取策略信号
+    ---
+    tags:
+      - Dashboard
+    summary: 获取最新策略信号
+    description: 返回最近的买入/卖出信号列表
+    parameters:
+      - name: limit
+        in: query
+        type: integer
+        default: 10
+        description: 返回数量限制
+    responses:
+      200:
+        description: 策略信号列表
+        schema:
+          type: array
+          items:
+            type: object
+    """
+    limit = int(request.args.get("limit", 10))
     signals = signals_table.all()
-    # Sort by time descending and limit to 20
-    signals = sorted(signals, key=lambda x: x.get("time", ""), reverse=True)[:20]
+    # Sort by time descending and limit
+    signals = sorted(signals, key=lambda x: x.get("time", ""), reverse=True)[:limit]
     return jsonify(signals)
 
 

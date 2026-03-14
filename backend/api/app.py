@@ -21,8 +21,16 @@ def create_app():
     """Create and configure the Flask application."""
     app = Flask(__name__)
 
-    # Enable CORS for frontend
-    CORS(app, resources={r"/api/*": {"origins": "*"}})
+    # Enable CORS for frontend (allow all origins for LAN access)
+    CORS(
+        app,
+        resources={
+            r"/api/*": {"origins": "*"},
+            r"/docs/*": {"origins": "*"},
+            r"/static/*": {"origins": "*"},
+            r"/apispec.json": {"origins": "*"},
+        },
+    )
 
     # Register blueprints
     app.register_blueprint(api)
@@ -61,8 +69,8 @@ def create_app():
 if __name__ == "__main__":
     app = create_app()
 
-    # Get port from environment or default to 5000
-    port = int(os.environ.get("PORT", 5000))
+    # Get port from environment or default to 8000
+    port = int(os.environ.get("PORT", 8000))
     debug = os.environ.get("FLASK_DEBUG", "true").lower() == "true"
 
     print(f"Starting API server on port {port}")
