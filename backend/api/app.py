@@ -14,7 +14,6 @@ from flask_cors import CORS
 from flasgger import Swagger
 
 from backend.api.routes import api
-from backend.api.stock_service_persistent import preload_stock_list
 
 
 def create_app():
@@ -52,8 +51,9 @@ def create_app():
 
     Swagger(app, config=swagger_config, template_file=None)
 
-    # Pre-load stock list in background (takes ~60s but doesn't block server start)
-    threading.Thread(target=preload_stock_list, daemon=True).start()
+    # No pre-loading - stock list loaded on demand (lazy loading)
+    print("✓ Stock list will be loaded on-demand (lazy loading)")
+    print("✓ Background updates will run asynchronously")
 
     return app
 
@@ -61,8 +61,8 @@ def create_app():
 if __name__ == "__main__":
     app = create_app()
 
-    # Get port from environment or default to 5000
-    port = int(os.environ.get("PORT", 5000))
+    # Get port from environment or default to 8000
+    port = int(os.environ.get("PORT", 8000))
     debug = os.environ.get("FLASK_DEBUG", "true").lower() == "true"
 
     print(f"Starting API server on port {port}")

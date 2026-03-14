@@ -32,6 +32,7 @@ services:
     networks:
       - stock_network
     command: python backend/api/app.py
+    depends_on: []
 
   # 前端服务
   frontend:
