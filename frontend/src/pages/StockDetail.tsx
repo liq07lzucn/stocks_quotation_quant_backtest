@@ -94,8 +94,19 @@ interface StockInfo {
 }
 
 // 自定义蜡烛图形状 - 包含实体和上下影线
-function Candlestick(props: any) {
-  const { x, y, width, height, payload } = props;
+interface CandlestickProps {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  payload: any;
+  minPrice: number;
+  maxPrice: number;
+  priceRange: number;
+}
+
+function Candlestick(props: CandlestickProps) {
+  const { x, width, height, payload, minPrice, priceRange } = props;
   if (!payload || height <= 0) {
     return <g />;
   }
@@ -109,7 +120,6 @@ function Candlestick(props: any) {
   const centerX = x + width / 2;
   const color = isUp ? "#ff4d4d" : "#00d4aa";
 
-  // 使用全局的 minPrice 和 maxPrice 来计算 Y 坐标
   // Recharts Y 轴：价格越高 Y 值越小
   const getY = (price: number) => {
     // 将价格映射到 [0, height] 范围
@@ -552,7 +562,14 @@ export function StockDetail() {
               yAxisId="price"
               dataKey="close"
               barSize={8}
-              shape={Candlestick}
+              shape={(props: any) => (
+                <Candlestick
+                  {...props}
+                  minPrice={minPrice}
+                  maxPrice={maxPrice}
+                  priceRange={priceRange}
+                />
+              )}
             />
             <Line
               yAxisId="price"
