@@ -56,6 +56,35 @@ services:
       - stock_network
     command: npm run dev -- --host 0.0.0.0
 
+  # FastAPI 服务（新版本）
+  fastapi:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: stock_fastapi
+    restart: unless-stopped
+    environment:
+      - MONGO_HOST=host.docker.internal
+      - MONGO_PORT=27017
+      - MONGO_USER=${MONGO_USER:-mongo_ptdYMX}
+      - MONGO_PASS=${MONGO_PASS:-mongo_ps83jE}
+      - MONGO_DB=${MONGO_DB:-db_stocks}
+      - API_HOST=0.0.0.0
+      - API_PORT=8001
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./backend:/app/backend
+      - ./scripts:/app/scripts
+      - ./config:/app/config
+      - ./logs:/app/logs
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - stock_network
+    command: uvicorn backend.api.fastapi.main:app --host 0.0.0.0 --port 8001
+
 networks:
   stock_network:
     driver: bridge
