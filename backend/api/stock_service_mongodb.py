@@ -240,6 +240,7 @@ class StockServiceMongoDB:
     def search_stocks(keyword: str) -> List[Dict]:
         """
         搜索股票（支持代码和名称模糊匹配）
+        使用 stocks_table 获取最新数据，联合 co_stocks 获取名称
 
         Args:
             keyword: 搜索关键词（股票代码或名称）
@@ -249,17 +250,18 @@ class StockServiceMongoDB:
         """
         try:
             db = get_db()
-            col = db["co_stocks"]
+            stocks_col = db["stocks_table"]
+            co_stocks_col = db["co_stocks"]
 
             # 构建搜索条件（代码或名称模糊匹配）
             search_query = {
                 "$or": [
-                    {"code": {"$regex": keyword, "$options": "i"}},
+                    {"code": {"$regex": f"^{keyword}", "$options": "i"}},
                     {"name": {"$regex": keyword, "$options": "i"}},
                 ]
             }
 
-            # 使用 aggregate 去重，按 code 分组取最新一条
+            # 使用 aggregate 去重，联合 co_stocks 获取名称
             pipeline = [
                 {"$match": search_query},
                 {"$sort": {"date": -1}},
@@ -267,23 +269,40 @@ class StockServiceMongoDB:
                     "$group": {
                         "_id": "$code",
                         "code": {"$first": "$code"},
-                        "name": {"$first": "$name"},
-                        "code_location": {"$first": "$code_location"},
+                    }
+                },
+                {
+                    "$lookup": {
+                        "from": "co_stocks",
+                        "localField": "code",
+                        "foreignField": "code",
+                        "as": "co_info",
+                    }
+                },
+                {
+                    "$project": {
+                        "code": 1,
+                        "name": {
+                            "$cond": [
+                                {"$gt": [{"$size": "$co_info"}, 0]},
+                                {"$arrayElemAt": ["$co_info.name", 0]},
+                                "",
+                            ]
+                        },
                     }
                 },
                 {"$sort": {"code": 1}},
                 {"$limit": 20},
             ]
 
-            results = list(col.aggregate(pipeline))
+            results = list(stocks_col.aggregate(pipeline))
 
             return [
                 {
                     "code": doc.get("code", ""),
                     "name": doc.get("name", ""),
-                    "code_location": doc.get(
-                        "code_location",
-                        "sh" if doc.get("code", "").startswith("6") else "sz",
+                    "code_location": (
+                        "sh" if doc.get("code", "").startswith("6") else "sz"
                     ),
                 }
                 for doc in results
