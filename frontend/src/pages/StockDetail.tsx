@@ -96,7 +96,7 @@ interface StockInfo {
 // 自定义蜡烛图形状 - 包含实体和上下影线
 function Candlestick(props: any) {
   const { x, y, width, height, payload } = props;
-  if (!payload) {
+  if (!payload || height <= 0) {
     return <g />;
   }
 
@@ -109,52 +109,29 @@ function Candlestick(props: any) {
   const centerX = x + width / 2;
   const color = isUp ? "#ff4d4d" : "#00d4aa";
 
-  // 使用 Recharts 提供的 scale 函数来计算 Y 坐标
-  const { scale } = props;
-  if (!scale) {
-    // 如果没有 scale，使用简化版本
-    const bodyHeight = Math.max(height * 0.7, 2);
-    const bodyTop = y;
-    const wickLength = Math.max(height * 0.15, 2);
+  // Recharts Bar 的 y 和 height 是基于 close 值的
+  // y 是柱子顶部（close 值对应的位置）
+  // height 是从 baseline 到 close 的距离
+  // baseline = y + height
 
-    return (
-      <g>
-        <line
-          x1={centerX}
-          y1={bodyTop - wickLength}
-          x2={centerX}
-          y2={bodyTop}
-          stroke={color}
-          strokeWidth={1}
-        />
-        <line
-          x1={centerX}
-          y1={bodyTop + bodyHeight}
-          x2={centerX}
-          y2={bodyTop + bodyHeight + wickLength}
-          stroke={color}
-          strokeWidth={1}
-        />
-        <rect
-          x={x + 1}
-          y={bodyTop}
-          width={barWidth}
-          height={bodyHeight}
-          fill={color}
-        />
-      </g>
-    );
-  }
+  // 计算实体：open 到 close
+  // 由于 Recharts 的 Bar 高度是基于 close 的，我们需要计算 open 相对于 close 的位置
+  const priceRange = height; // height 代表整个可见价格范围
 
-  // 使用 scale 函数计算每个价格的 Y 坐标
-  const highY = scale(high);
-  const lowY = scale(low);
-  const openY = scale(open);
-  const closeY = scale(close);
+  // 计算 open 相对于 close 的位置
+  const openToCloseDiff = open - close;
+  const openY = y + (openToCloseDiff / close) * height;
+
+  // 计算 high 和 low 相对于 close 的位置
+  const highToCloseDiff = high - close;
+  const lowToCloseDiff = low - close;
+
+  const highY = y - (highToCloseDiff / close) * height;
+  const lowY = y + (lowToCloseDiff / close) * height;
 
   // 实体部分
-  const bodyTop = Math.min(openY, closeY);
-  const bodyBottom = Math.max(openY, closeY);
+  const bodyTop = Math.min(y, openY);
+  const bodyBottom = Math.max(y, openY);
   const bodyHeight = Math.max(bodyBottom - bodyTop, 1);
 
   return (
@@ -162,7 +139,7 @@ function Candlestick(props: any) {
       {/* 上影线：从实体顶部到最高价 */}
       <line
         x1={centerX}
-        y1={highY}
+        y1={Math.min(highY, bodyTop)}
         x2={centerX}
         y2={bodyTop}
         stroke={color}
@@ -171,7 +148,7 @@ function Candlestick(props: any) {
       {/* 下影线：从实体底部到最低价 */}
       <line
         x1={centerX}
-        y1={lowY}
+        y1={Math.max(lowY, bodyBottom)}
         x2={centerX}
         y2={bodyBottom}
         stroke={color}

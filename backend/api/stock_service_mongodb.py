@@ -131,9 +131,7 @@ class StockServiceMongoDB:
             return {
                 "code": symbol,
                 "name": name,
-                "latest_date": latest.get("date", ""),
-                "latest_close": float(latest.get("close", 0)),
-                "update_time": datetime.datetime.now().isoformat(),
+                "code_location": "sh" if symbol.startswith("6") else "sz",
             }
 
         except Exception as e:

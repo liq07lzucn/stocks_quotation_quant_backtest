@@ -76,8 +76,14 @@ async def get_stock_info(symbol: str):
 
     - **symbol**: 股票代码
     """
-    # TODO: 实现 get_stock_info 方法
-    return {"code": symbol, "name": "TODO", "code_location": "sh"}
+    from backend.api.stock_service_mongodb import StockServiceMongoDB
+
+    info = StockServiceMongoDB.get_stock_info(symbol)
+    if not info:
+        from fastapi import HTTPException
+
+        raise HTTPException(status_code=404, detail="Stock not found")
+    return info
 
 
 @router.get("/{symbol}/quote", response_model=StockQuote)
