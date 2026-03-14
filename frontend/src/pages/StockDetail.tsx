@@ -9,6 +9,7 @@ import {
   Tooltip,
   ResponsiveContainer,
   Line,
+  Scatter,
 } from "recharts";
 import styles from "./StockDetail.module.css";
 
@@ -191,6 +192,8 @@ export function StockDetail() {
   const [stockInfo, setStockInfo] = useState<StockInfo | null>(null);
   const [klineData, setKlineData] = useState<KlineData[]>([]);
   const [chartData, setChartData] = useState<any[]>([]);
+  const [magicFiveSignals, setMagicFiveSignals] = useState<any[]>([]);
+  const [tdSignals, setTdSignals] = useState<any[]>([]);
   const [searchKeyword, setSearchKeyword] = useState("");
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
   const [showSearch, setShowSearch] = useState(false);
@@ -215,10 +218,12 @@ export function StockDetail() {
     setLoading(true);
     setError("");
     try {
-      // 并行获取股票信息和 K 线数据
-      const [infoRes, klineRes] = await Promise.all([
+      // 并行获取股票信息、K 线数据和信号
+      const [infoRes, klineRes, magicFiveRes, tdRes] = await Promise.all([
         fetch(`/api/stocks/${currentSymbol}/info`),
         fetch(`/api/stocks/${currentSymbol}/kline?period=${period}`),
+        fetch(`/api/stocks/${currentSymbol}/signals/magic-five`),
+        fetch(`/api/stocks/${currentSymbol}/signals/td-sequential`),
       ]);
 
       if (infoRes.ok) {
@@ -238,6 +243,18 @@ export function StockDetail() {
         }
       } else {
         setError("获取 K 线数据失败");
+      }
+
+      // 获取神奇五线信号
+      if (magicFiveRes.ok) {
+        const magicFiveData = await magicFiveRes.json();
+        setMagicFiveSignals(magicFiveData.signals || []);
+      }
+
+      // 获取神奇九转信号
+      if (tdRes.ok) {
+        const tdData = await tdRes.json();
+        setTdSignals(tdData.signals || []);
       }
     } catch (err) {
       console.error("Error loading stock data:", err);
@@ -566,6 +583,102 @@ export function StockDetail() {
               domain={[minPrice, maxPrice]}
             />
             <Tooltip content={<CustomTooltip />} />
+
+            {/* 神奇五线信号 - 多头排列（绿色 B） */}
+            <Scatter
+              yAxisId="price"
+              data={chartData.filter((_: any, i: number) =>
+                magicFiveSignals.some(
+                  (s) => s.date === chartData[i]?.date && s.type === "bullish"
+                )
+              )}
+              fill="#00d4aa"
+              shape={() => (
+                <text
+                  fontSize="12"
+                  fill="#00d4aa"
+                  textAnchor="middle"
+                  alignmentBaseline="middle"
+                >
+                  B
+                </text>
+              )}
+            />
+
+            {/* 神奇五线信号 - 空头排列（红色 S） */}
+            <Scatter
+              yAxisId="price"
+              data={chartData.filter((_: any, i: number) =>
+                magicFiveSignals.some(
+                  (s) => s.date === chartData[i]?.date && s.type === "bearish"
+                )
+              )}
+              fill="#ff4d4d"
+              shape={() => (
+                <text
+                  fontSize="12"
+                  fill="#ff4d4d"
+                  textAnchor="middle"
+                  alignmentBaseline="middle"
+                >
+                  S
+                </text>
+              )}
+            />
+
+            {/* 神奇九转信号 - 买入（绿色数字） */}
+            <Scatter
+              yAxisId="price"
+              data={chartData.filter((_: any, i: number) =>
+                tdSignals.some(
+                  (s) => s.date === chartData[i]?.date && s.type === "buy"
+                )
+              )}
+              fill="#00d4aa"
+              shape={(props: any) => {
+                const signal = tdSignals.find(
+                  (s) => s.date === props.payload?.date
+                );
+                return (
+                  <text
+                    fontSize="10"
+                    fill="#00d4aa"
+                    textAnchor="middle"
+                    alignmentBaseline="middle"
+                    dy={signal?.count === 9 ? -15 : -10}
+                  >
+                    {signal?.count || ""}
+                  </text>
+                );
+              }}
+            />
+
+            {/* 神奇九转信号 - 卖出（红色数字） */}
+            <Scatter
+              yAxisId="price"
+              data={chartData.filter((_: any, i: number) =>
+                tdSignals.some(
+                  (s) => s.date === chartData[i]?.date && s.type === "sell"
+                )
+              )}
+              fill="#ff4d4d"
+              shape={(props: any) => {
+                const signal = tdSignals.find(
+                  (s) => s.date === props.payload?.date
+                );
+                return (
+                  <text
+                    fontSize="10"
+                    fill="#ff4d4d"
+                    textAnchor="middle"
+                    alignmentBaseline="middle"
+                    dy={signal?.count === 9 ? 15 : 10}
+                  >
+                    {signal?.count || ""}
+                  </text>
+                );
+              }}
+            />
 
             <Bar
               yAxisId="price"

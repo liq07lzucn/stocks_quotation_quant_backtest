@@ -2,13 +2,17 @@
 股票数据服务层 - MongoDB 版本
 从 MongoDB 读取日线数据，提供字段映射适配
 """
-import datetime
 import os
 from typing import Dict
 from typing import List
 from typing import Optional
 
+import pandas as pd
 from pymongo import MongoClient
+
+from backend.strategies.magic_five_lines_strategy import MagicFiveLinesStrategy
+from backend.strategies.td_sequential_strategy import TDSequentialStrategy
+# 导入策略模块
 
 # MongoDB 连接配置
 
@@ -561,3 +565,122 @@ if __name__ == "__main__":
     print(f"   结果：{latest}")
 
     print("\n✅ 测试完成！")
+
+
+def calculate_magic_five_lines_signals(kline_data: List[Dict]) -> List[Dict]:
+    """
+    计算神奇五线信号
+
+    Args:
+        kline_data: K 线数据列表
+
+    Returns:
+        信号列表，每个信号包含 {date, type, price, ma_values}
+    """
+    try:
+        # 转换为 DataFrame
+        df = pd.DataFrame(kline_data)
+        df = df.sort_values("date")
+
+        # 初始化策略
+        strategy = MagicFiveLinesStrategy()
+
+        # 计算均线
+        df = strategy.calculate_moving_averages(df)
+
+        # 检测信号
+        signals = []
+        for idx, row in df.iterrows():
+            # 检测多头排列
+            if row.get("is_bullish_arrangement"):
+                signals.append(
+                    {
+                        "date": row["date"],
+                        "type": "bullish",
+                        "price": float(row["close"]),
+                        "ma_values": {
+                            "ma5": float(row.get("ma5", 0)),
+                            "ma10": float(row.get("ma10", 0)),
+                            "ma20": float(row.get("ma20", 0)),
+                            "ma30": float(row.get("ma30", 0)),
+                            "ma60": float(row.get("ma60", 0)),
+                        },
+                    }
+                )
+
+            # 检测空头排列
+            if row.get("is_bearish_arrangement"):
+                signals.append(
+                    {
+                        "date": row["date"],
+                        "type": "bearish",
+                        "price": float(row["close"]),
+                        "ma_values": {
+                            "ma5": float(row.get("ma5", 0)),
+                            "ma10": float(row.get("ma10", 0)),
+                            "ma20": float(row.get("ma20", 0)),
+                            "ma30": float(row.get("ma30", 0)),
+                            "ma60": float(row.get("ma60", 0)),
+                        },
+                    }
+                )
+
+        return signals
+
+    except Exception as e:
+        print(f"计算神奇五线信号失败：{e}")
+        return []
+
+
+def calculate_td_sequential_signals(kline_data: List[Dict]) -> List[Dict]:
+    """
+    计算神奇九转信号
+
+    Args:
+        kline_data: K 线数据列表
+
+    Returns:
+        信号列表，每个信号包含 {date, type, count, price}
+    """
+    try:
+        # 提取收盘价
+        closes = [k["close_price"] for k in kline_data]
+        dates = [k["date"] for k in kline_data]
+
+        # 初始化策略
+        strategy = TDSequentialStrategy()
+
+        # 计算买入结构
+        buy_setup = strategy.calculate_td_buy_setup(closes)
+
+        # 计算卖出结构
+        sell_setup = strategy.calculate_td_sell_setup(closes)
+
+        # 生成信号
+        signals = []
+        for i in range(len(closes)):
+            if buy_setup[i] >= 7:  # 7-9 转显示信号
+                signals.append(
+                    {
+                        "date": dates[i],
+                        "type": "buy",
+                        "count": buy_setup[i],
+                        "price": float(closes[i]),
+                    }
+                )
+
+            if sell_setup[i] >= 7:  # 7-9 转显示信号
+                signals.append(
+                    {
+                        "date": dates[i],
+                        "type": "sell",
+                        "count": sell_setup[i],
+                        "price": float(closes[i]),
+                    }
+                )
+
+        return signals
+
+    except Exception as e:
+        print(f"计算神奇九转信号失败：{e}")
+        return []

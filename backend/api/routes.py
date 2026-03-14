@@ -26,6 +26,10 @@ from backend.api.database_mongodb import (
 
 # 使用 MongoDB 股票服务
 from backend.api.stock_service_mongodb import StockServiceMongoDB as stock_service
+from backend.api.stock_service_mongodb import (
+    calculate_magic_five_lines_signals,
+    calculate_td_sequential_signals,
+)
 from backend.api.stock_service_persistent import get_cache_info, clear_cache
 
 api = Blueprint("api", __name__)
@@ -592,3 +596,69 @@ def clear_cache_api():
     """
     clear_cache()
     return jsonify({"success": True, "message": "Cache cleared"})
+
+
+@api.route("/api/stocks/<symbol>/signals/magic-five", methods=["GET"])
+def get_magic_five_signals(symbol):
+    """获取神奇五线信号
+    ---
+    parameters:
+      - name: symbol
+        in: path
+        type: string
+        required: true
+        description: 股票代码
+      - name: limit
+        in: query
+        type: integer
+        default: 1000
+        description: K 线数据条数
+    responses:
+      200:
+        description: 神奇五线信号列表
+    """
+    limit = int(request.args.get("limit", 1000))
+
+    # 获取 K 线数据
+    klines = stock_service.get_kline_data(symbol, limit=limit)
+
+    if not klines:
+        return jsonify({"signals": []})
+
+    # 计算信号
+    signals = calculate_magic_five_lines_signals(klines)
+
+    return jsonify({"signals": signals})
+
+
+@api.route("/api/stocks/<symbol>/signals/td-sequential", methods=["GET"])
+def get_td_sequential_signals(symbol):
+    """获取神奇九转信号
+    ---
+    parameters:
+      - name: symbol
+        in: path
+        type: string
+        required: true
+        description: 股票代码
+      - name: limit
+        in: query
+        type: integer
+        default: 1000
+        description: K 线数据条数
+    responses:
+      200:
+        description: 神奇九转信号列表
+    """
+    limit = int(request.args.get("limit", 1000))
+
+    # 获取 K 线数据
+    klines = stock_service.get_kline_data(symbol, limit=limit)
+
+    if not klines:
+        return jsonify({"signals": []})
+
+    # 计算信号
+    signals = calculate_td_sequential_signals(klines)
+
+    return jsonify({"signals": signals})
