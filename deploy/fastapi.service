@@ -1,0 +1,15 @@
+[Unit]
+Description=Stock Quant FastAPI Service
+After=network.target
+
+[Service]
+Type=simple
+User=qiangge
+WorkingDirectory=/data/projects/work/50-stock_quant/stocks_quotation_quant_backtest
+Environment="PATH=/home/qiangge/.local/bin:/usr/local/bin:/usr/bin:/bin"
+ExecStart=/home/qiangge/.local/bin/uvicorn backend.api.fastapi.main:app --host 0.0.0.0 --port 8001
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

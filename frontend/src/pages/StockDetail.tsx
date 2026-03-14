@@ -96,7 +96,7 @@ interface StockInfo {
 // 自定义蜡烛图形状 - 包含实体和上下影线
 function Candlestick(props: any) {
   const { x, y, width, height, payload } = props;
-  if (!payload || height <= 0) {
+  if (!payload) {
     return <g />;
   }
 
@@ -109,42 +109,75 @@ function Candlestick(props: any) {
   const centerX = x + width / 2;
   const color = isUp ? "#ff4d4d" : "#00d4aa";
 
-  // Recharts Bar 的 height 是从 baseline 到 value 的距离
-  // baseline 在 y + height 位置
-  const baseline = y + height;
+  // 使用 Recharts 提供的 scale 函数来计算 Y 坐标
+  const { scale } = props;
+  if (!scale) {
+    // 如果没有 scale，使用简化版本
+    const bodyHeight = Math.max(height * 0.7, 2);
+    const bodyTop = y;
+    const wickLength = Math.max(height * 0.15, 2);
 
-  // 计算实体顶部和高度
-  const bodyTop = y;
-  const bodyHeight = Math.max(height * 0.7, 2);
+    return (
+      <g>
+        <line
+          x1={centerX}
+          y1={bodyTop - wickLength}
+          x2={centerX}
+          y2={bodyTop}
+          stroke={color}
+          strokeWidth={1}
+        />
+        <line
+          x1={centerX}
+          y1={bodyTop + bodyHeight}
+          x2={centerX}
+          y2={bodyTop + bodyHeight + wickLength}
+          stroke={color}
+          strokeWidth={1}
+        />
+        <rect
+          x={x + 1}
+          y={bodyTop}
+          width={barWidth}
+          height={bodyHeight}
+          fill={color}
+        />
+      </g>
+    );
+  }
 
-  // 计算影线
-  const upperWickLength = Math.max(height * 0.15, 2);
-  const lowerWickLength = Math.max(height * 0.15, 2);
+  // 使用 scale 函数计算每个价格的 Y 坐标
+  const highY = scale(high);
+  const lowY = scale(low);
+  const openY = scale(open);
+  const closeY = scale(close);
 
-  const upperWickY = bodyTop - upperWickLength;
-  const lowerWickY = bodyTop + bodyHeight;
+  // 实体部分
+  const bodyTop = Math.min(openY, closeY);
+  const bodyBottom = Math.max(openY, closeY);
+  const bodyHeight = Math.max(bodyBottom - bodyTop, 1);
 
   return (
     <g>
-      {/* 上影线 */}
+      {/* 上影线：从实体顶部到最高价 */}
       <line
         x1={centerX}
-        y1={upperWickY}
+        y1={highY}
         x2={centerX}
         y2={bodyTop}
         stroke={color}
         strokeWidth={1}
       />
-      {/* 下影线 */}
+      {/* 下影线：从实体底部到最低价 */}
       <line
         x1={centerX}
-        y1={lowerWickY}
+        y1={lowY}
         x2={centerX}
-        y2={lowerWickY + lowerWickLength}
+        y2={bodyBottom}
         stroke={color}
         strokeWidth={1}
       />
-      {/* 实体 */}
+      {/* 实体：开盘价和收盘价之间 */}
       <rect
         x={x + 1}
         y={bodyTop}
