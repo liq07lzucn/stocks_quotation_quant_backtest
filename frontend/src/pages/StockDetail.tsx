@@ -3,7 +3,7 @@ import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { Search, ArrowLeft, RefreshCw, Activity } from "lucide-react";
 import {
   ComposedChart,
-  Bar,
+  Scatter,
   XAxis,
   YAxis,
   Tooltip,
@@ -562,10 +562,9 @@ export function StockDetail() {
             />
             <Tooltip content={<CustomTooltip />} />
 
-            <Bar
+            <Scatter
               yAxisId="price"
-              dataKey="close"
-              barSize={8}
+              data={chartData}
               shape={(props: any) => (
                 <Candlestick
                   {...props}
@@ -574,6 +573,7 @@ export function StockDetail() {
                   priceRange={priceRange}
                 />
               )}
+              dataKey="close"
             />
             <Line
               yAxisId="price"
