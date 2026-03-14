@@ -151,21 +151,41 @@ export function Dashboard() {
     tradeCount: 8,
     lastUpdate: "15:00:05",
   });
-  const [, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     fetchData();
+    // 自动刷新：每 30 秒更新一次
+    const interval = setInterval(() => {
+      fetchData(true);
+    }, 30000);
+    return () => clearInterval(interval);
   }, []);
 
-  const fetchData = async () => {
+  const fetchData = async (isRefresh = false) => {
+    if (isRefresh) {
+      setRefreshing(true);
+    } else {
+      setLoading(true);
+    }
+    setError(null);
+
     try {
       const [statsRes, marketRes, signalsRes, watchlistRes] =
         await Promise.allSettled([
-          fetch("/api/dashboard/stats"),
-          fetch("/api/dashboard/market"),
-          fetch("/api/dashboard/signals?limit=10"),
-          fetch("/api/dashboard/watchlist"),
+          fetch("/api/dashboard/stats", { signal: AbortSignal.timeout(5000) }),
+          fetch("/api/dashboard/market", { signal: AbortSignal.timeout(5000) }),
+          fetch("/api/dashboard/signals?limit=10", {
+            signal: AbortSignal.timeout(5000),
+          }),
+          fetch("/api/dashboard/watchlist", {
+            signal: AbortSignal.timeout(5000),
+          }),
         ]);
+
+      let hasError = false;
 
       if (statsRes.status === "fulfilled" && statsRes.value.ok) {
         const statsData = await statsRes.value.json();
@@ -177,8 +197,11 @@ export function Dashboard() {
           signalChange: statsData.signalChange ?? stats.signalChange,
           stockCount: statsData.stockCount ?? stats.stockCount,
           tradeCount: statsData.tradeCount ?? stats.tradeCount,
-          lastUpdate: statsData.lastUpdate || stats.lastUpdate,
+          lastUpdate:
+            statsData.lastUpdate || new Date().toLocaleTimeString("zh-CN"),
         });
+      } else {
+        hasError = true;
       }
 
       if (marketRes.status === "fulfilled" && marketRes.value.ok) {
@@ -209,11 +232,23 @@ export function Dashboard() {
           );
         }
       }
-    } catch (error) {
-      console.log("Using demo data - backend not available");
+
+      if (hasError && !isRefresh) {
+        setError("部分数据加载失败，使用演示数据");
+      }
+    } catch (err) {
+      console.error("数据加载错误:", err);
+      if (!isRefresh) {
+        setError("网络连接失败，使用演示数据");
+      }
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
+  };
+
+  const handleManualRefresh = () => {
+    fetchData(true);
   };
 
   return (
@@ -232,12 +267,29 @@ export function Dashboard() {
               </button>
             ))}
           </div>
+          <button
+            className={styles.refreshButton}
+            onClick={handleManualRefresh}
+            disabled={refreshing}
+            title="刷新数据"
+          >
+            {refreshing ? "⟳" : "↻"}
+          </button>
           <div className={styles.lastUpdate}>
             <Clock size={14} />
             <span>最后更新: {stats.lastUpdate}</span>
           </div>
         </div>
       </header>
+
+      {error && <div className={styles.errorBanner}>⚠️ {error}</div>}
+
+      {loading && (
+        <div className={styles.loadingOverlay}>
+          <div className={styles.spinner}></div>
+          <span>加载数据中...</span>
+        </div>
+      )}
 
       <div className={styles.stats}>
         <StatCard
