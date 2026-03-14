@@ -1,24 +1,61 @@
-FROM python:3.11-slim
+# 多阶段构建 - 优化构建速度
+# 阶段 1: 基础镜像（使用预编译依赖的镜像）
+
+FROM python:3.11-slim as base
 
 WORKDIR /app
 
-# 安装系统依赖
-RUN apt-get update && apt-get install -y \
+# 配置 PyPI 镜像加速（清华源）
+RUN pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple && \
+    pip install --upgrade pip --quiet
+
+# 安装系统依赖（最小化）
+RUN apt-get update && apt-get install -y --no-install-recommends \
     gcc \
     g++ \
-    && rm -rf /var/lib/apt/lists/*
+    libpq-dev \
+    && rm -rf /var/lib/apt/lists/* \
+    && apt-get clean
 
-# 复制依赖文件
+# 阶段 2: 安装 Python 依赖
+FROM base as dependencies
+
+# 先复制依赖文件（利用 Docker 缓存）
 COPY requirements.txt .
 
-# 配置 PyPI 镜像加速（清华源）
-RUN pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple
+# 安装依赖（分两层：先安装纯 Python 包，再安装需要编译的包）
+RUN pip install --no-cache-dir --quiet \
+    pymongo \
+    tinydb \
+    python-dotenv \
+    flask \
+    flask-cors \
+    flasgger \
+    requests \
+    lxml \
+    beautifulsoup4
 
-# 升级 pip
-RUN pip install --upgrade pip
+# 安装需要编译的科学计算包（使用预编译 wheel）
+RUN pip install --no-cache-dir --quiet \
+    numpy \
+    pandas \
+    matplotlib \
+    pyecharts
 
-# 安装 Python 依赖
-RUN pip install --no-cache-dir -r requirements.txt
+# 安装数据源（这些包依赖较多）
+RUN pip install --no-cache-dir --quiet \
+    baostock \
+    tushare \
+    akshare \
+    easyquotation \
+    pymysql
+
+# 阶段 3: 最终镜像
+FROM base as final
+
+# 从 dependencies 阶段复制已安装的包
+COPY --from=dependencies /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
+COPY --from=dependencies /usr/local/bin /usr/local/bin
 
 # 复制应用代码
 COPY backend/ ./backend/
