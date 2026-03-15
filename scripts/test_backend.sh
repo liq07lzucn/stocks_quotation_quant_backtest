@@ -15,8 +15,8 @@ fi
 # 激活虚拟环境
 source .venv/bin/activate
 
-# 安装测试依赖
-pip install pytest pytest-cov pytest-asyncio httpx -q
+# 安装测试依赖（如果未安装）
+pip install -q pytest pytest-cov pytest-asyncio httpx 2>/dev/null || true
 
 # 运行测试
 echo "🏃 运行测试..."

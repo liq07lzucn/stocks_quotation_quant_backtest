@@ -28,13 +28,13 @@ echo "📦 安装后端依赖..."
 pip install --upgrade pip -q
 pip install -r requirements.txt -q
 
-# 安装测试依赖
-pip install pytest pytest-cov pytest-asyncio httpx -q
-
-# 语法检查
+# 语法检查（Python compile）
 echo "🔍 检查 Python 语法..."
 python -m py_compile backend/api/fastapi/main.py
 python -m py_compile backend/api/stock_service_mongodb.py
+python -m py_compile backend/api/strategies/magic_five_lines.py
+python -m py_compile backend/api/strategies/td_sequential.py
+python -m py_compile backend/api/fastapi/routers/signals.py
 
 echo "✅ 后端构建完成！"
 echo "📁 虚拟环境：.venv/"
