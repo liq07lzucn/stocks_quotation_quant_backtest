@@ -314,3 +314,12 @@ docker-compose -f docker-compose.dev.yml up
 ---
 
 **免责声明**: 本项目仅供学习和研究使用，不构成任何投资建议。使用本系统进行实际投资交易的风险由用户自行承担。
+
+## 📸 系统截图
+
+### 股票详情页
+
+![股票详情页](docs/screenshots/stock-detail.png)
+
+*贵州茅台 (600519) 详情页 - 显示 K 线图、均线系统、成交量*
+
