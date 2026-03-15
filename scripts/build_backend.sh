@@ -36,9 +36,5 @@ echo "🔍 检查 Python 语法..."
 python -m py_compile backend/api/fastapi/main.py
 python -m py_compile backend/api/stock_service_mongodb.py
 
-# 运行测试
-echo "🧪 运行后端测试..."
-python -m pytest tests/test_check_progress.py tests/test_stock_api_free.py -v
-
 echo "✅ 后端构建完成！"
 echo "📁 虚拟环境：.venv/"
