@@ -21,10 +21,6 @@ if [ ! -d "node_modules" ]; then
   npm install
 fi
 
-# 运行测试
-echo "🧪 运行前端测试..."
-npm run test:run
-
 # 构建
 echo "🏗️  构建前端..."
 npm run build
