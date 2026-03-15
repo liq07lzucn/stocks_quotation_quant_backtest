@@ -12,6 +12,7 @@ from pymongo import MongoClient
 
 from backend.strategies.magic_five_lines_strategy import MagicFiveLinesStrategy
 from backend.strategies.td_sequential_strategy import TDSequentialStrategy
+
 # 导入策略模块
 
 # MongoDB 连接配置
@@ -205,7 +206,7 @@ class StockServiceMongoDB:
     @staticmethod
     def get_realtime_quote(symbol: str) -> Optional[Dict]:
         """
-        获取实时行情
+        获取实时行情（包含股票名称）
 
         Args:
             symbol: 股票代码
@@ -217,13 +218,23 @@ class StockServiceMongoDB:
             db = get_db()
             col = db["stocks_table"]
 
-            # 查询最新数据
+            # 查询最新行情数据
             latest = col.find_one({"code": symbol}, sort=[("date", -1)])
 
             if not latest:
                 return None
 
-            return normalize_stock_data(latest)
+            # 获取股票名称（从 co_stocks 表）
+            co_col = db["co_stocks"]
+            co_info = co_col.find_one({"code": symbol})
+            name = co_info.get("name", "") if co_info else ""
+
+            # 标准化数据并添加名称
+            quote = normalize_stock_data(latest)
+            quote["name"] = name
+            quote["code_location"] = "sh" if symbol.startswith("6") else "sz"
+
+            return quote
 
         except Exception as e:
             print(f"Error fetching realtime quote for {symbol}: {e}")

@@ -199,6 +199,8 @@ export function StockDetail() {
   const [showSearch, setShowSearch] = useState(false);
   const [loading, setLoading] = useState(false);
   const [period, setPeriod] = useState(searchParams.get("period") || "daily");
+  const [dataRange, setDataRange] = useState(20); // 默认显示 20 天
+  const [showSignals, setShowSignals] = useState(false); // 信号显示开关（默认关闭）
   const [error, setError] = useState("");
 
   const currentSymbol = symbol || "000001";
@@ -218,18 +220,28 @@ export function StockDetail() {
     setLoading(true);
     setError("");
     try {
-      // 并行获取股票信息、K 线数据和信号
-      const [infoRes, klineRes, magicFiveRes, tdRes] = await Promise.all([
-        fetch(`/api/stocks/${currentSymbol}/info`),
+      // 并行获取股票行情、K 线数据和信号
+      const [quoteRes, klineRes, magicFiveRes, tdRes] = await Promise.all([
+        fetch(`/api/stocks/${currentSymbol}/quote`),
         fetch(`/api/stocks/${currentSymbol}/kline?period=${period}`),
         fetch(`/api/stocks/${currentSymbol}/signals/magic-five`),
         fetch(`/api/stocks/${currentSymbol}/signals/td-sequential`),
       ]);
 
-      if (infoRes.ok) {
-        const infoData = await infoRes.json();
-        if (!infoData.error) {
-          setStockInfo(infoData);
+      if (quoteRes.ok) {
+        const quoteData = await quoteRes.json();
+        if (!quoteData.error) {
+          // 字段映射：API 返回 close_price/open_price/high_price/low_price
+          const mappedData = {
+            ...quoteData,
+            latest_price: quoteData.close_price || quoteData.latest_price,
+            open: quoteData.open_price || quoteData.open,
+            high: quoteData.high_price || quoteData.high,
+            low: quoteData.low_price || quoteData.low,
+            change: quoteData.change || 0,
+            change_amount: quoteData.change_amount || 0,
+          };
+          setStockInfo(mappedData);
         }
       }
 
@@ -553,6 +565,28 @@ export function StockDetail() {
             {p.label}
           </button>
         ))}
+
+        {/* 数据范围选择 */}
+        <div style={{ display: "flex", gap: "8px", marginLeft: "auto" }}>
+          {[20, 60, 180, chartData.length].map((days) => (
+            <button
+              key={days}
+              className={dataRange === days ? styles.periodActive : ""}
+              onClick={() => setDataRange(days)}
+            >
+              {days === chartData.length ? "全部" : `${days}天`}
+            </button>
+          ))}
+        </div>
+
+        {/* 信号显示开关 */}
+        <button
+          className={showSignals ? styles.periodActive : ""}
+          onClick={() => setShowSignals(!showSignals)}
+          style={{ marginLeft: "8px" }}
+        >
+          {showSignals ? "📊 信号：开" : "📊 信号：关"}
+        </button>
       </div>
 
       {error && (
@@ -565,7 +599,7 @@ export function StockDetail() {
       <div className={styles.chartContainer}>
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart
-            data={chartData}
+            data={chartData.slice(-dataRange)}
             margin={{ top: 20, right: 30, left: 20, bottom: 20 }}
           >
             <XAxis
@@ -573,6 +607,8 @@ export function StockDetail() {
               stroke="#8b8b9a"
               tick={{ fontSize: 12 }}
               tickLine={false}
+              type="category"
+              allowDuplicatedCategory={false}
             />
             <YAxis
               yAxisId="price"
@@ -584,101 +620,107 @@ export function StockDetail() {
             />
             <Tooltip content={<CustomTooltip />} />
 
-            {/* 神奇五线信号 - 多头排列（绿色 B） */}
-            <Scatter
-              yAxisId="price"
-              data={chartData.filter((_: any, i: number) =>
-                magicFiveSignals.some(
-                  (s) => s.date === chartData[i]?.date && s.type === "bullish"
-                )
-              )}
-              fill="#00d4aa"
-              shape={() => (
-                <text
-                  fontSize="12"
+            {showSignals && (
+              <>
+                {/* 神奇五线信号 - 多头排列（绿色 B） */}
+                <Scatter
+                  yAxisId="price"
+                  data={chartData.filter((_: any, i: number) =>
+                    magicFiveSignals.some(
+                      (s) =>
+                        s.date === chartData[i]?.date && s.type === "bullish"
+                    )
+                  )}
                   fill="#00d4aa"
-                  textAnchor="middle"
-                  alignmentBaseline="middle"
-                >
-                  B
-                </text>
-              )}
-            />
+                  shape={() => (
+                    <text
+                      fontSize="12"
+                      fill="#00d4aa"
+                      textAnchor="middle"
+                      alignmentBaseline="middle"
+                    >
+                      B
+                    </text>
+                  )}
+                />
 
-            {/* 神奇五线信号 - 空头排列（红色 S） */}
-            <Scatter
-              yAxisId="price"
-              data={chartData.filter((_: any, i: number) =>
-                magicFiveSignals.some(
-                  (s) => s.date === chartData[i]?.date && s.type === "bearish"
-                )
-              )}
-              fill="#ff4d4d"
-              shape={() => (
-                <text
-                  fontSize="12"
+                {/* 神奇五线信号 - 空头排列（红色 S） */}
+                <Scatter
+                  yAxisId="price"
+                  data={chartData.filter((_: any, i: number) =>
+                    magicFiveSignals.some(
+                      (s) =>
+                        s.date === chartData[i]?.date && s.type === "bearish"
+                    )
+                  )}
                   fill="#ff4d4d"
-                  textAnchor="middle"
-                  alignmentBaseline="middle"
-                >
-                  S
-                </text>
-              )}
-            />
+                  shape={() => (
+                    <text
+                      fontSize="12"
+                      fill="#ff4d4d"
+                      textAnchor="middle"
+                      alignmentBaseline="middle"
+                    >
+                      S
+                    </text>
+                  )}
+                />
 
-            {/* 神奇九转信号 - 买入（绿色数字） */}
-            <Scatter
-              yAxisId="price"
-              data={chartData.filter((_: any, i: number) =>
-                tdSignals.some(
-                  (s) => s.date === chartData[i]?.date && s.type === "buy"
-                )
-              )}
-              fill="#00d4aa"
-              shape={(props: any) => {
-                const signal = tdSignals.find(
-                  (s) => s.date === props.payload?.date
-                );
-                return (
-                  <text
-                    fontSize="10"
-                    fill="#00d4aa"
-                    textAnchor="middle"
-                    alignmentBaseline="middle"
-                    dy={signal?.count === 9 ? -15 : -10}
-                  >
-                    {signal?.count || ""}
-                  </text>
-                );
-              }}
-            />
+                {/* 神奇九转信号 - 买入（绿色数字） */}
+                <Scatter
+                  yAxisId="price"
+                  data={chartData.filter((_: any, i: number) =>
+                    tdSignals.some(
+                      (s) => s.date === chartData[i]?.date && s.type === "buy"
+                    )
+                  )}
+                  fill="#00d4aa"
+                  shape={(props: any) => {
+                    const signal = tdSignals.find(
+                      (s) => s.date === props.payload?.date
+                    );
+                    return (
+                      <text
+                        fontSize="10"
+                        fill="#00d4aa"
+                        textAnchor="middle"
+                        alignmentBaseline="middle"
+                        dy={signal?.count === 9 ? -15 : -10}
+                      >
+                        {signal?.count || ""}
+                      </text>
+                    );
+                  }}
+                />
 
-            {/* 神奇九转信号 - 卖出（红色数字） */}
-            <Scatter
-              yAxisId="price"
-              data={chartData.filter((_: any, i: number) =>
-                tdSignals.some(
-                  (s) => s.date === chartData[i]?.date && s.type === "sell"
-                )
-              )}
-              fill="#ff4d4d"
-              shape={(props: any) => {
-                const signal = tdSignals.find(
-                  (s) => s.date === props.payload?.date
-                );
-                return (
-                  <text
-                    fontSize="10"
-                    fill="#ff4d4d"
-                    textAnchor="middle"
-                    alignmentBaseline="middle"
-                    dy={signal?.count === 9 ? 15 : 10}
-                  >
-                    {signal?.count || ""}
-                  </text>
-                );
-              }}
-            />
+                {/* 神奇九转信号 - 卖出（红色数字） */}
+                <Scatter
+                  yAxisId="price"
+                  data={chartData.filter((_: any, i: number) =>
+                    tdSignals.some(
+                      (s) => s.date === chartData[i]?.date && s.type === "sell"
+                    )
+                  )}
+                  fill="#ff4d4d"
+                  shape={(props: any) => {
+                    const signal = tdSignals.find(
+                      (s) => s.date === props.payload?.date
+                    );
+                    return (
+                      <text
+                        fontSize="10"
+                        fill="#ff4d4d"
+                        textAnchor="middle"
+                        alignmentBaseline="middle"
+                        dy={signal?.count === 9 ? 15 : 10}
+                      >
+                        {signal?.count || ""}
+                      </text>
+                    );
+                  }}
+                />
+              </>
+            )}
 
             <Bar
               yAxisId="price"

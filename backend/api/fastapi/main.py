@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.api.fastapi.models import stock as stock_models
 from backend.api.fastapi.routers import cache
 from backend.api.fastapi.routers import dashboard
+from backend.api.fastapi.routers import signals
 from backend.api.fastapi.routers import stocks
 
 
@@ -45,6 +46,7 @@ app.add_middleware(
 app.include_router(dashboard.router, prefix="/api", tags=["Dashboard"])
 app.include_router(stocks.router, prefix="/api/stocks", tags=["Stocks"])
 app.include_router(cache.router, prefix="/api", tags=["Cache"])
+app.include_router(signals.router, prefix="/api", tags=["Signals"])
 
 
 # 健康检查
