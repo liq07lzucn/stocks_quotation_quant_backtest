@@ -28,13 +28,13 @@ echo "📦 安装后端依赖..."
 pip install --upgrade pip -q
 pip install -r requirements.txt -q
 
-# 语法检查（Python compile）
+# 语法检查（Python compile，不生成 __pycache__）
 echo "🔍 检查 Python 语法..."
-python -m py_compile backend/api/fastapi/main.py
-python -m py_compile backend/api/stock_service_mongodb.py
-python -m py_compile backend/api/strategies/magic_five_lines.py
-python -m py_compile backend/api/strategies/td_sequential.py
-python -m py_compile backend/api/fastapi/routers/signals.py
+python -B -m py_compile backend/api/fastapi/main.py
+python -B -m py_compile backend/api/stock_service_mongodb.py
+python -B -m py_compile backend/api/strategies/magic_five_lines.py
+python -B -m py_compile backend/api/strategies/td_sequential.py
+python -B -m py_compile backend/api/fastapi/routers/signals.py
 
 echo "✅ 后端构建完成！"
 echo "📁 虚拟环境：.venv/"
